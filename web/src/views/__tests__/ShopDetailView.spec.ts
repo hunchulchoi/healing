@@ -31,6 +31,7 @@ function createTestRouter() {
     history: createMemoryHistory(),
     routes: [
       { path: '/', component: { template: '<div />' } },
+      { path: '/map', component: { template: '<div />' } },
       { path: '/shops/:id', component: ShopDetailView },
     ],
   });
@@ -63,7 +64,7 @@ describe('ShopDetailView', () => {
     expect(w.text()).toContain('11:00 ~ 23:00');
     expect(w.findAll('.photo').length).toBe(2);
     expect(w.find('a.call').attributes('href')).toBe('tel:02-1234-5678');
-    expect(w.find('.back').attributes('href')).toBe('/');
+    expect(w.find('.back').attributes('href')).toBe('/map');
   });
 
   it('does not make tel link for test numbers', async () => {
@@ -79,7 +80,7 @@ describe('ShopDetailView', () => {
     vi.mocked(fetchShop).mockRejectedValueOnce(new Error('404'));
     const { w } = await render('999');
     expect(w.text()).toContain('찾을 수 없는 페이지');
-    expect(w.find('.back-btn').attributes('href')).toBe('/');
+    expect(w.find('.back-btn').attributes('href')).toBe('/map');
   });
 
   it('handles shop without photos or intro', async () => {

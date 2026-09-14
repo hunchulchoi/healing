@@ -85,7 +85,7 @@ onBeforeUnmount(() => miniMap?.destroy());
       <p class="notfound-icon" aria-hidden="true">🚫</p>
       <h2>찾을 수 없는 페이지입니다.</h2>
       <p class="notfound-sub">숨겨졌거나 삭제된 샵입니다.</p>
-      <RouterLink to="/" class="back-btn">← 목록으로</RouterLink>
+      <RouterLink to="/map" class="back-btn">← 목록으로</RouterLink>
     </div>
     <template v-else-if="shop">
       <div class="photos">
@@ -132,7 +132,7 @@ onBeforeUnmount(() => miniMap?.destroy());
 
       <div class="actions">
         <RouterLink
-          :to="{ path: '/', query: store.dongCode ? { dong: store.dongCode } : {} }"
+          :to="{ path: '/map', query: store.dongCode ? { dong: store.dongCode } : {} }"
           class="back"
         >← 목록으로</RouterLink>
       </div>
