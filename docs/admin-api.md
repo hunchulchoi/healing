@@ -106,3 +106,23 @@
 `ReportApiTest` 4개: 공개 접수/잘못된 reason/미존재 샵, IP rate limit, TEMP_HIDE→SUSPENDED→공개 404→audit, 기각+재처리·조합 차단.
 
 누계 32/32 green.
+
+---
+
+# Issue #9 추가분 — 공개 조회 규칙
+
+## 동일 노출 규칙
+
+- 목록·지도는 같은 `GET /api/shops?dong=` 응답 사용 → 필터·정렬 일치 보장
+- 정렬: `ORDER BY name` — 제휴·랭킹 가중치 없음. `partner_flag`는 쿼리에 미사용(2차 예비)
+- `partner_flag=true` 샵도 이름순 — 테스트로 검증
+
+## 검증 (PublicFilterTest 5개)
+
+- dong 필터 → 해당 동만
+- 미등록 dong 코드 → 빈 배열 200
+- `is_visible=false` 동의 PUBLISHED 샵 → 목록·필터·직접 상세 모두 비노출
+- 제휴 플래그 샵 포함해도 이름순 유지
+- 목록의 모든 id → 상세 200 (목록/상세 집합 일치)
+
+누계 37/37 green.
