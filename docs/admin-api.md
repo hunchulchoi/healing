@@ -80,3 +80,29 @@
 `AuditAndStatusTest` 3개: 감사 조회, 전이+승인자 기록+재공개 차단+정지 후 404, OPERATOR 상태변경 403
 
 누계 28/28 green.
+
+---
+
+# Issue #8 추가분 — 신고 접수·임시 숨김·콘텐츠 검토
+
+## 엔드포인트
+
+| Method | Path | 권한 | 설명 |
+|---|---|---|---|
+| POST | /api/reports | 공개(CSRF 면제) | 신고 접수. shopId+reason+detail만 수집(최소 정보). IP당 시간당 10건 제한 |
+| GET | /api/admin/reports?status= | 인증 | 신고 목록·상태 필터 |
+| PUT | /api/admin/reports/{id} | ADMIN만 | 처리. RECEIVED만 처리 가능(재처리 409). 조합 검증: DISMISSED↔DISMISS, RESOLVED↔RESOLVE/TEMP_HIDE/NONE |
+
+## 정책
+
+- 신고는 PUBLISHED 샵에만 접수 (비공개 샵 대상 신고 → 404)
+- TEMP_HIDE → 같은 트랜잭션에서 `shops.status='SUSPENDED'` (원자적 `WHERE status='PUBLISHED'` 조건 갱신) + audit
+- DISMISS → 샵 상태 변경 없음
+- 자동 탐지 없음 — 콘텐츠 판단은 관리자가 수행 (문서03 §4)
+- 처리 시 resolved_by·resolved_at 필수 (DB CHECK 강제), audit REPORT_RESOLVE 기록
+
+## 테스트 (Issue #8)
+
+`ReportApiTest` 4개: 공개 접수/잘못된 reason/미존재 샵, IP rate limit, TEMP_HIDE→SUSPENDED→공개 404→audit, 기각+재처리·조합 차단.
+
+누계 32/32 green.

@@ -29,9 +29,11 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/admin/auth/login").permitAll()
                 .requestMatchers("/api/admin/**").authenticated()
-                .requestMatchers("/api/regions", "/api/shops", "/api/shops/*").permitAll()
+                .requestMatchers("/api/regions", "/api/shops", "/api/shops/*", "/api/reports").permitAll()
                 .anyRequest().denyAll())
-            .csrf(csrf -> csrf.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse()))
+            .csrf(csrf -> csrf
+                .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+                .ignoringRequestMatchers("/api/reports"))
             .formLogin(f -> f.disable())
             .httpBasic(b -> b.disable())
             .logout(l -> l.disable())
