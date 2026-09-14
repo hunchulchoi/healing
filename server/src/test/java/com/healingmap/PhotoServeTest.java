@@ -1,0 +1,108 @@
+package com.healingmap;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+class PhotoServeTest extends AbstractIntegrationTest {
+
+    @Autowired MockMvc mvc;
+    @Autowired JdbcTemplate jdbc;
+    @Value("${app.photo-dir:uploads}") String photoDir;
+
+    private Path rootPath;
+    private Path testFilePath;
+    private static final String TEST_KEY = "test/served-sample.jpg";
+
+    @BeforeEach
+    void setUpFile() throws Exception {
+        rootPath = Paths.get(photoDir).toAbsolutePath().normalize();
+        testFilePath = rootPath.resolve(TEST_KEY).normalize();
+        Files.createDirectories(testFilePath.getParent());
+        Files.write(testFilePath, "fake-image-binary-data".getBytes());
+    }
+
+    @AfterEach
+    void tearDownFile() throws Exception {
+        if (testFilePath != null && Files.exists(testFilePath)) {
+            Files.deleteIfExists(testFilePath);
+            Files.deleteIfExists(testFilePath.getParent());
+        }
+    }
+
+    private Long getShopId(String name) {
+        return jdbc.queryForObject("SELECT id FROM shops WHERE name=?", Long.class, name);
+    }
+
+    @Test
+    void servesPublicShopPhotoWithHeaders() throws Exception {
+        Long shopId = getShopId("가상테라피A"); // PUBLISHED
+        jdbc.update("INSERT INTO shop_photos (shop_id, storage_key, mime_type, size_bytes, is_primary, sort_order) " +
+                "VALUES (?, ?, 'image/jpeg', 100, false, 99)", shopId, TEST_KEY);
+
+        mvc.perform(get("/photos/" + TEST_KEY))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.IMAGE_JPEG))
+                .andExpect(header().string("Cache-Control", "public, max-age=86400"))
+                .andExpect(header().string("Content-Length", "22"))
+                .andExpect(content().bytes("fake-image-binary-data".getBytes()));
+    }
+
+    @Test
+    void blocksNonPublishedShopPhoto() throws Exception {
+        Long shopId = getShopId("가상힐링D"); // SUSPENDED
+        jdbc.update("INSERT INTO shop_photos (shop_id, storage_key, mime_type, size_bytes, is_primary, sort_order) " +
+                "VALUES (?, ?, 'image/jpeg', 100, false, 99)", shopId, TEST_KEY);
+
+        mvc.perform(get("/photos/" + TEST_KEY))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void blocksInvisibleRegionShopPhoto() throws Exception {
+        Long shopId = getShopId("가상테라피A");
+        jdbc.update("INSERT INTO shop_photos (shop_id, storage_key, mime_type, size_bytes, is_primary, sort_order) " +
+                "VALUES (?, ?, 'image/jpeg', 100, false, 99)", shopId, TEST_KEY);
+
+        // Hide region
+        jdbc.update("UPDATE regions SET is_visible=false WHERE id=(SELECT region_id FROM shops WHERE id=?)", shopId);
+
+        mvc.perform(get("/photos/" + TEST_KEY))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void blocksFileNotInDatabase() throws Exception {
+        // File exists on disk, but not associated with any shop in DB
+        mvc.perform(get("/photos/" + TEST_KEY))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void blocksNonExistentFile() throws Exception {
+        mvc.perform(get("/photos/non-existent.jpg"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void blocksPathTraversal() throws Exception {
+        // StrictHttpFirewall or our controller rejects path traversal attempts with 400 or 404
+        mvc.perform(get("/photos/../pom.xml"))
+                .andExpect(status().is4xxClientError());
+        mvc.perform(get("/photos/%2E%2E%2Fpom.xml"))
+                .andExpect(status().is4xxClientError());
+    }
+}

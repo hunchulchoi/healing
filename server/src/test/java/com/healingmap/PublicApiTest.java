@@ -35,7 +35,12 @@ class PublicApiTest extends AbstractIntegrationTest {
     void publicDetailBlocksNonPublished() throws Exception {
         mvc.perform(get("/api/shops/" + shopId("가상테라피A")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value("가상테라피A"));
+                .andExpect(jsonPath("$.name").value("가상테라피A"))
+                .andExpect(jsonPath("$.dong_code").value("41281110"))
+                .andExpect(jsonPath("$.dong_name").value("마두동"))
+                .andExpect(jsonPath("$.photos").isArray())
+                .andExpect(jsonPath("$.hours").isArray())
+                .andExpect(jsonPath("$.hours[0].dayOfWeek").exists());
 
         // 직접 URL 접근 차단: PENDING, SUSPENDED, DRAFT → 404
         mvc.perform(get("/api/shops/" + shopId("가상아로마C"))).andExpect(status().isNotFound());

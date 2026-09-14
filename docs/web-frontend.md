@@ -14,7 +14,17 @@
 - `components/ShopList.vue` — 항목 클릭→select(마커 포커스), 링크→상세, 빈 결과 문구
 - `components/DongFilter.vue` — 전체/동 버튼, 선택 시 지도·목록 동시 갱신
 - `views/HomeView.vue` — 홈. 위치 버튼 ⊕: 기기 위치로 지도 중심 이동만(서버 전송 없음, EX-09). 키 없으면 provider=null → 목록만
-- `views/ShopDetailView.vue` — 이름·주소·전화 링크·목록 복귀. 비공개/미존재 → "찾을 수 없는 페이지"
+- `views/ShopDetailView.vue` — 사진 갤러리·상호·동·주소·요일별 영업시간(휴무·메모, HH:mm:ss→HH:mm 절단)·소개(pre-wrap/overflow-wrap)·미니 지도·고정 전화 버튼. 비공개/미존재 → "찾을 수 없는 페이지"(SCR-U-08). 라우트 파라미터 변경 시 재로딩.
+  - 테스트 번호(`0507-0000-****`)는 tel 링크 미생성 → 텍스트만(오발신 방지)
+  - 전화 버튼 fixed bottom(SCR-U-02 고정 CTA), 미니 지도는 `VITE_KAKAO_MAP_KEY` 있을 때만, 실패 시 좌표 텍스트 fallback
+  - 영업중 배지 미표시 — 야간·휴무 규칙 미확정(작업항목 명시), 저장 시간 그대로 표시
+  - 신고 버튼은 Issue #12(오류·신고 진입) 범위로 이연
+
+## 사진 서빙
+
+- `GET /photos/**` — `PhotoServeController`. `app.photo-dir` 로컬 스토리지 서빙(운영은 S3+CDN 교체)
+- 보안: root 이탈·심볼릭 링크 차단(NOFOLLOW_LINKS), `storage_key`가 PUBLISHED 샵+공개 동에 연결된 경우만 제공(비공개 샵 사진 URL 직접 접근 차단)
+- Vite dev proxy에 `/photos` 추가
 
 ## 동기화 규칙 (완료 기준 대응)
 
@@ -25,6 +35,6 @@
 
 ## 테스트
 
-`vitest` 7개: 스토어(필터·선택·선택해제·로드), 컴포넌트(목록클릭→포커스, 마커클릭→목록강조, 마커 갱신).
+`vitest` 14개: 스토어(필터·선택·선택해제·로드), 컴포넌트(목록클릭→포커스, 마커클릭→목록강조, 마커 갱신), 상세(필수필드·테스트번호 tel 차단·404·사진없음·긴소개·시간포맷·라우트 변경).
 
 빌드: `vite build` 통과.

@@ -30,6 +30,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/admin/auth/login").permitAll()
                 .requestMatchers("/api/admin/**").authenticated()
                 .requestMatchers("/api/regions", "/api/shops", "/api/shops/*", "/api/reports").permitAll()
+                .requestMatchers(org.springframework.http.HttpMethod.GET, "/photos/**").permitAll()
                 .anyRequest().denyAll())
             .csrf(csrf -> csrf
                 .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
