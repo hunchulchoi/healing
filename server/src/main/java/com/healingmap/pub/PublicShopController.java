@@ -46,7 +46,7 @@ public class PublicShopController {
         List<Map<String, Object>> rows = jdbc.queryForList(
                 "SELECT s.id, s.name, s.intro, s.address, s.road_address, s.lat, s.lng, s.phone, " +
                 "r.name AS dong_name FROM shops s JOIN regions r ON s.region_id=r.id " +
-                "WHERE s.id=? AND s.status='PUBLISHED'", id);
+                "WHERE s.id=? AND s.status='PUBLISHED' AND r.is_visible", id);
         if (rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         Map<String, Object> shop = new HashMap<>(rows.get(0));
         shop.put("photos", jdbc.queryForList(

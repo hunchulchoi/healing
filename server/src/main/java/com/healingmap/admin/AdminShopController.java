@@ -257,6 +257,7 @@ public class AdminShopController {
                     "VALUES (?,?,?::time,?::time,?,?)",
                     id, h.dayOfWeek(), h.openTime(), h.closeTime(), h.isClosed(), h.note());
         }
+        rependIfPublished(id);
         audit.log(auth.getName(), "shop", id, "HOURS", Map.of("count", hours.size()));
         return ResponseEntity.ok(Map.of("ok", true));
     }
@@ -328,6 +329,7 @@ public class AdminShopController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "primaryId not a shop photo");
         }
         jdbc.update("UPDATE shop_photos SET is_primary=(id=?) WHERE shop_id=?", primary, id);
+        rependIfPublished(id);
         audit.log(auth.getName(), "shop", id, "PHOTO_ORDER", Map.of("primary", primary));
         return ResponseEntity.ok(Map.of("ok", true));
     }
@@ -349,6 +351,7 @@ public class AdminShopController {
     // ---------- audit logs ----------
 
     @GetMapping("/audit-logs")
+    @PreAuthorize("hasRole('ADMIN')")
     public List<Map<String, Object>> auditLogs(@RequestParam(required = false) String targetType,
                                                @RequestParam(required = false) Long targetId,
                                                @RequestParam(defaultValue = "100") int limit) {
