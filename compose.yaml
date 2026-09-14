@@ -6,15 +6,18 @@ services:
       context: ./server
       dockerfile: Dockerfile
     restart: "no"
-    env_file:
-      - .env
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
       DATABASE_URL: jdbc:postgresql://${DB_HOST:-postgres}:${DB_PORT:-5432}/${DB_NAME:-healing}
+      DB_HOST: ${DB_HOST:-postgres}
+      DB_PORT: ${DB_PORT:-5432}
       DB_USER: ${DB_USER:-healing}
       DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME:-healing}
       PHOTO_DIR: ${PHOTO_DIR:-/var/lib/healing/photos}
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
+      ADMIN_WRITE_RATE_LIMIT: ${ADMIN_WRITE_RATE_LIMIT:-60}
+      LOGIN_ATTEMPT_RATE_LIMIT: ${LOGIN_ATTEMPT_RATE_LIMIT:-30}
       S3_ENDPOINT: ${S3_ENDPOINT:-http://minio:9000}
       S3_PUBLIC_URL: ${S3_PUBLIC_URL:-http://s3.devfor.link}
       S3_BUCKET: ${S3_BUCKET:-healing}
@@ -22,6 +25,13 @@ services:
       S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
       S3_REGION: ${S3_REGION:-us-east-1}
       S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-true}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-healing}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      AWS_ENDPOINT_URL_S3: ${AWS_ENDPOINT_URL_S3:-http://minio:9000}
+      AWS_ENDPOINT: ${AWS_ENDPOINT:-http://minio:9000}
+      AWS_S3_BUCKET: ${AWS_S3_BUCKET:-healing}
+      AWS_S3_FORCE_PATH_STYLE: ${AWS_S3_FORCE_PATH_STYLE:-true}
     volumes:
       - photos_data:/var/lib/healing/photos
     networks:
