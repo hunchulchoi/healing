@@ -48,9 +48,13 @@ FROM shops s CROSS JOIN generate_series(0, 6) g(d);
 
 -- 감사 로그 예시
 INSERT INTO audit_logs (admin_user_id, target_type, target_id, action, summary) VALUES
-  (1, 'shop', 1, 'STATUS', '{"from":"APPROVED","to":"PUBLISHED"}'),
-  (1, 'shop', 4, 'STATUS', '{"from":"PUBLISHED","to":"SUSPENDED"}');
+  ((SELECT id FROM admin_users WHERE username='admin'), 'shop',
+   (SELECT id FROM shops WHERE name='가상테라피A'), 'STATUS', '{"from":"APPROVED","to":"PUBLISHED"}'),
+  ((SELECT id FROM admin_users WHERE username='admin'), 'shop',
+   (SELECT id FROM shops WHERE name='가상힐링D'), 'STATUS', '{"from":"PUBLISHED","to":"SUSPENDED"}');
 
 -- 신고 예시
 INSERT INTO reports (shop_id, reason, detail, status, action, resolved_by, resolved_at) VALUES
-  (4, 'FALSE_INFO', '가상 신고 — 영업시간이 다릅니다.', 'RESOLVED', 'TEMP_HIDE', 1, now());
+  ((SELECT id FROM shops WHERE name='가상힐링D'), 'FALSE_INFO',
+   '가상 신고 — 영업시간이 다릅니다.', 'RESOLVED', 'TEMP_HIDE',
+   (SELECT id FROM admin_users WHERE username='admin'), now());

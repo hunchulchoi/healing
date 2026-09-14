@@ -31,6 +31,30 @@ class SchemaMigrationTest {
         conn = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
     }
 
+    private static long dongId(String code) throws SQLException {
+        PreparedStatement ps = conn.prepareStatement("SELECT id FROM regions WHERE code=?");
+        ps.setString(1, code);
+        ResultSet rs = ps.executeQuery();
+        rs.next();
+        return rs.getLong(1);
+    }
+
+    private static long insertDraftShop(long regionId) throws SQLException {
+        PreparedStatement ps = conn.prepareStatement(
+                "INSERT INTO shops (region_id, name, address, phone) VALUES (?, ?, ?, ?) RETURNING id");
+        ps.setLong(1, regionId);
+        ps.setString(2, "가상테스트샵");
+        ps.setString(3, "경기도 고양시 일산동구 가상로 1");
+        ps.setString(4, "0507-0000-9999");
+        ResultSet rs = ps.executeQuery();
+        rs.next();
+        return rs.getLong(1);
+    }
+
+    private static void expectSqlError(org.assertj.core.api.ThrowableAssert.ThrowingCallable c) {
+        assertThatThrownBy(c).isInstanceOf(SQLException.class);
+    }
+
     @Test
     void allTablesExist() throws SQLException {
         Set<String> tables = new HashSet<>();
@@ -42,27 +66,21 @@ class SchemaMigrationTest {
     }
 
     @Test
-    void shopStatusRejectsInvalidValue() {
-        assertThatThrownBy(() -> {
-            try (Statement st = conn.createStatement()) {
-                st.executeUpdate("INSERT INTO shops (region_id, name, phone, status) " +
-                        "VALUES (NULL, 'x', '000', 'BOGUS')");
-            }
-        }).isInstanceOf(SQLException.class);
+    void shopStatusRejectsInvalidValue() throws SQLException {
+        long dong = dongId("41281110");
+        expectSqlError(() -> {
+            PreparedStatement ps = conn.prepareStatement(
+                    "INSERT INTO shops (region_id, name, address, phone, status) VALUES (?, 'x', 'addr', '0507-0000-0000', 'BOGUS')");
+            ps.setLong(1, dong);
+            ps.executeUpdate();
+        });
     }
 
     @Test
-    void auditLogsBlockUpdateAndDelete() {
-        assertThatThrownBy(() -> {
-            try (Statement st = conn.createStatement()) {
-                st.executeUpdate("UPDATE audit_logs SET action='x' WHERE true");
-            }
-        }).isInstanceOf(SQLException.class);
-        assertThatThrownBy(() -> {
-            try (Statement st = conn.createStatement()) {
-                st.executeUpdate("DELETE FROM audit_logs WHERE true");
-            }
-        }).isInstanceOf(SQLException.class);
+    void auditLogsBlockUpdateDeleteTruncate() {
+        expectSqlError(() -> conn.createStatement().executeUpdate("UPDATE audit_logs SET action='x' WHERE true"));
+        expectSqlError(() -> conn.createStatement().executeUpdate("DELETE FROM audit_logs WHERE true"));
+        expectSqlError(() -> conn.createStatement().execute("TRUNCATE audit_logs"));
     }
 
     @Test
@@ -79,15 +97,15 @@ class SchemaMigrationTest {
     @Test
     void seedShopsUseFakeDataOnly() throws SQLException {
         ResultSet rs = conn.createStatement().executeQuery(
-                "SELECT COUNT(*), COUNT(*) FILTER (WHERE phone LIKE '0507-%' OR phone LIKE '031-%') FROM shops");
+                "SELECT COUNT(*), COUNT(*) FILTER (WHERE phone LIKE '0507-%' " +
+                "AND name LIKE '가상%' AND address LIKE '%가상%') FROM shops");
         rs.next();
-        // all seed phones must be clearly fake test numbers
         assertThat(rs.getInt(1)).isGreaterThan(0);
         assertThat(rs.getInt(2)).isEqualTo(rs.getInt(1));
     }
 
     @Test
-    void seedHasNonPublishedShopsHiddenFromPublic() throws SQLException {
+    void seedHasNonPublishedShops() throws SQLException {
         ResultSet rs = conn.createStatement().executeQuery(
                 "SELECT COUNT(*) FROM shops WHERE status <> 'PUBLISHED'");
         rs.next();
@@ -105,17 +123,75 @@ class SchemaMigrationTest {
 
     @Test
     void shopRegionMustBeDongLevel() throws SQLException {
-        // get a non-dong region id
         ResultSet rs = conn.createStatement().executeQuery(
                 "SELECT id FROM regions WHERE level <> 'dong' LIMIT 1");
         rs.next();
-        long siId = rs.getLong(1);
-        assertThatThrownBy(() -> {
-            try (PreparedStatement ps = conn.prepareStatement(
-                    "INSERT INTO shops (region_id, name, phone, status) VALUES (?, 'x', '0507-0000-0000', 'DRAFT')")) {
-                ps.setLong(1, siId);
-                ps.executeUpdate();
-            }
-        }).isInstanceOf(SQLException.class);
+        expectSqlError(() -> insertDraftShop(rs.getLong(1)));
+    }
+
+    @Test
+    void shopRegionMustBeGoyangOrPaju() throws SQLException {
+        Statement st = conn.createStatement();
+        st.executeUpdate("INSERT INTO regions (code, name, level) VALUES ('T0001', '가상외지역시', 'si')");
+        st.executeUpdate("INSERT INTO regions (code, name, level, parent_id) VALUES ('T0002', '가상구', 'gu', (SELECT id FROM regions WHERE code='T0001'))");
+        st.executeUpdate("INSERT INTO regions (code, name, level, parent_id) VALUES ('T0003', '가상동', 'dong', (SELECT id FROM regions WHERE code='T0002'))");
+        try {
+            expectSqlError(() -> insertDraftShop(dongId("T0003")));
+        } finally {
+            st.executeUpdate("DELETE FROM regions WHERE code IN ('T0001','T0002','T0003')");
+        }
+    }
+
+    @Test
+    void statusTransitionRules() throws SQLException {
+        long shop = insertDraftShop(dongId("41281110"));
+
+        // invalid: DRAFT -> PUBLISHED direct
+        expectSqlError(() -> conn.createStatement().executeUpdate(
+                "UPDATE shops SET status='PUBLISHED' WHERE id=" + shop));
+
+        // valid chain: DRAFT->PENDING->APPROVED->PUBLISHED (approver required)
+        conn.createStatement().executeUpdate("UPDATE shops SET status='PENDING' WHERE id=" + shop);
+        conn.createStatement().executeUpdate(
+                "UPDATE shops SET status='APPROVED', approved_by=(SELECT id FROM admin_users LIMIT 1), approved_at=now() WHERE id=" + shop);
+
+        // PUBLISHED without approver fails even from APPROVED
+        expectSqlError(() -> conn.createStatement().executeUpdate(
+                "UPDATE shops SET status='PUBLISHED', approved_by=NULL, approved_at=NULL WHERE id=" + shop));
+
+        conn.createStatement().executeUpdate("UPDATE shops SET status='PUBLISHED' WHERE id=" + shop);
+
+        // PUBLISHED -> APPROVED direct invalid (must go SUSPENDED -> PENDING)
+        expectSqlError(() -> conn.createStatement().executeUpdate(
+                "UPDATE shops SET status='APPROVED' WHERE id=" + shop));
+
+        // SUSPENDED -> PUBLISHED direct invalid
+        conn.createStatement().executeUpdate("UPDATE shops SET status='SUSPENDED' WHERE id=" + shop);
+        expectSqlError(() -> conn.createStatement().executeUpdate(
+                "UPDATE shops SET status='PUBLISHED' WHERE id=" + shop));
+
+        conn.createStatement().executeUpdate("DELETE FROM shops WHERE id=" + shop);
+    }
+
+    @Test
+    void updatedAtRefreshes() throws Exception {
+        long shop = insertDraftShop(dongId("41281110"));
+        ResultSet r1 = conn.createStatement().executeQuery("SELECT updated_at FROM shops WHERE id=" + shop);
+        r1.next();
+        Timestamp t1 = r1.getTimestamp(1);
+        Thread.sleep(50);
+        conn.createStatement().executeUpdate("UPDATE shops SET name='가상테스트샵2' WHERE id=" + shop);
+        ResultSet r2 = conn.createStatement().executeQuery("SELECT updated_at FROM shops WHERE id=" + shop);
+        r2.next();
+        assertThat(r2.getTimestamp(1)).isAfter(t1);
+        conn.createStatement().executeUpdate("DELETE FROM shops WHERE id=" + shop);
+    }
+
+    @Test
+    void extensionColumnsExist() throws SQLException {
+        ResultSet rs = conn.getMetaData().getColumns(null, "public", "regions", "is_enabled");
+        assertThat(rs.next()).isTrue();
+        rs = conn.getMetaData().getColumns(null, "public", "shops", "partner_flag");
+        assertThat(rs.next()).isTrue();
     }
 }
