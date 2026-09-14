@@ -65,8 +65,9 @@ public final class ImageInspector {
         }
     }
 
-    // RIFF 'WEBP' 이후 청크 순회: VP8X(확장)/VP8 (lossy)/VP8L(lossless)에서 차원 추출.
-    // 알 수 없는 청크(ICCP/EXIF/ANIM 등)는 건너뛰고, 차원 청크 파싱 실패 시 null(fail-closed).
+    // RIFF 'WEBP' 이후 청크 순회 — 실제 비트스트림 청크(VP8/VP8L)에서 차원 추출.
+    // VP8X 단독·애니메이션(ANMF) 등 비트스트림 없는 컨테이너는 거부(fail-closed).
+    // 알 수 없는 청크(ICCP/EXIF 등)는 건너뛴다.
     private static int[] sniffWebp(byte[] b) {
         int off = 12;
         while (off + 8 <= b.length) {
@@ -75,8 +76,6 @@ public final class ImageInspector {
             if (size < 0 || off + 8L + size > b.length) return null;
             int data = off + 8;
             switch (fourcc) {
-                case "VP8X" -> { return size >= 10
-                        ? new int[]{le24(b, data + 4) + 1, le24(b, data + 7) + 1} : null; }
                 case "VP8 " -> { return vp8Lossy(b, data, size); }
                 case "VP8L" -> { return vp8Lossless(b, data, size); }
                 default -> off = data + size + (size & 1);

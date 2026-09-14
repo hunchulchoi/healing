@@ -291,7 +291,8 @@ public class AdminShopController {
         String declaredBase = declared == null ? null
                 : declared.split(";", 2)[0].trim().toLowerCase(java.util.Locale.ROOT);
         if (declaredBase != null && declaredBase.startsWith("image/") && !declaredBase.equals(info.mime())) {
-            log.warn("rejected upload shop={} declared={} detected={}", id, declaredBase, info.mime());
+            log.warn("rejected upload shop={} declared={} detected={}",
+                    id, com.healingmap.security.LogSafe.of(declaredBase), info.mime());
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "content-type mismatch");
         }
         String mime = info.mime();

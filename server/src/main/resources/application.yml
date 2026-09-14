@@ -56,11 +56,35 @@ logging:
 ---
 # prod — 운영. 비밀정보는 환경변수 필수(기본값 없음 → 미설정 시 기동 실패).
 # ProdConfigValidator가 추가로 secure 쿠키·clean-disabled·photo-dir를 fail-fast 검사한다.
-# staging은 prod 프로필 + 스테이징용 환경변수 값으로 운영한다.
 spring:
   config:
     activate:
       on-profile: prod
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  flyway:
+    locations: classpath:db/migration
+server:
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        secure: true
+app:
+  photo-dir: ${PHOTO_DIR}
+logging:
+  level:
+    root: warn
+    com.healingmap: info
+
+---
+# staging — 검증. prod와 동일한 fail-fast 규칙, 검증 환경용 env 값으로 분리 운영.
+spring:
+  config:
+    activate:
+      on-profile: staging
   datasource:
     url: ${DATABASE_URL}
     username: ${DB_USER}

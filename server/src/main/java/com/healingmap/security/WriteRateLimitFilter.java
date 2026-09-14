@@ -43,7 +43,8 @@ public class WriteRateLimitFilter extends OncePerRequestFilter {
         if (WRITE_METHODS.contains(req.getMethod()) && !LOGIN_PATH.equals(req.getRequestURI())) {
             String key = principalOrIp(req);
             if (!limiter.tryAcquire(key)) {
-                log.warn("admin write rate limit exceeded key={} uri={}", key, req.getRequestURI());
+                log.warn("admin write rate limit exceeded key={} uri={}",
+                        LogSafe.of(key), LogSafe.of(req.getRequestURI()));
                 res.setStatus(429);
                 res.setContentType(MediaType.APPLICATION_JSON_VALUE);
                 res.getOutputStream().write("{\"error\":\"too many requests\"}".getBytes(StandardCharsets.UTF_8));

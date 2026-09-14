@@ -7,9 +7,9 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 
-// 운영(prod) 프로필 fail-fast 검증. 필수 비밀정보·안전 플래그 누락 시 기동 자체를 중단한다.
+// 운영·검증(prod/staging) 프로필 fail-fast 검증. 필수 비밀정보·안전 플래그 누락 시 기동 자체를 중단한다.
 @Component
-@Profile("prod")
+@Profile({"prod", "staging"})
 public class ProdConfigValidator {
 
     public ProdConfigValidator(Environment env) {

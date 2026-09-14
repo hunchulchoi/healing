@@ -9,17 +9,18 @@
 | 프로필 | 용도 | seed | 세션 Secure | 비밀정보 |
 |---|---|---|---|---|
 | (기본)/test | 단위·통합 테스트 | 테스트에서 명시 주입 | env 제어 | Testcontainers 자격증명 |
-| dev | 로컬 개발·검수 | `db/seed` 로드(가상 데이터만) | `SESSION_COOKIE_SECURE` 기본 false | 로컬 기본값 허용 |
+| dev | 로컬 개발 | `db/seed` 로드(가상 데이터만) | `SESSION_COOKIE_SECURE` 기본 false | 로컬 기본값 허용 |
+| staging | 검증(배포 전 확인) | 마이그레이션만 | true 강제 | env 필수, 기본값 없음 |
 | prod | 운영 | 마이그레이션만 | true 강제 | env 필수, 기본값 없음 |
 
-- 활성화: `SPRING_PROFILES_ACTIVE=dev|prod`. staging은 prod 프로필 + 스테이징 env로 운영.
+- 활성화: `SPRING_PROFILES_ACTIVE=dev|staging|prod`. staging·prod는 동일 fail-fast 규칙(`ProdConfigValidator`), env 값만 다르다.
 - prod는 리버스 프록시 뒤 `server.forward-headers-strategy=framework`로 HTTPS 인식.
 
 ## 2. 비밀정보·fail-fast
 
 - 비밀정보는 `.env`/환경변수로만 주입 — `server/.env.example`·`web/.env.example`만 버전 관리. `.env`는 `.gitignore` 처리됨.
 - prod 필수 env: `DATABASE_URL`, `DB_USER`, `DB_PASSWORD`, `PHOTO_DIR`. 미설정 시 플레이스홀더 해석 실패 또는 `ProdConfigValidator`가 기동 중단.
-- `ProdConfigValidator`(prod 전용) 검사 항목: datasource url/username/password·`app.photo-dir` 비어있지 않음, `server.servlet.session.cookie.secure=true`, `spring.flyway.clean-disabled=true`. 위반은 전부 모아 `IllegalStateException`으로 보고.
+- `ProdConfigValidator`(prod·staging 전용) 검사 항목: datasource url/username/password·`app.photo-dir` 비어있지 않음, `server.servlet.session.cookie.secure=true`, `spring.flyway.clean-disabled=true`. 위반은 전부 모아 `IllegalStateException`으로 보고.
 - 저장소 내 서버 비밀정보 없음을 확인: dev seed의 `admin/admin-dev-only`는 bcrypt 해시 + dev 전용 주석, 운영 계정은 별도 발급·교체 대상.
 - 지도 키: `VITE_KAKAO_MAP_KEY`는 JS 키로 번들 노출 허용. 비밀정보가 아니며 **카카오 콘솔 허용 도메인 등록**으로 보호. REST/로컬 키는 서버 `.env` 전용, 클라이언트·저장소 포함 금지.
 
@@ -44,7 +45,7 @@
 
 ## 5. 업로드 안전성
 
-- 매직 바이트(jpg/png/webp) → **실제 디코딩 검증**: jpeg/png는 헤더 차원 선검사 후 ImageIO 디코딩 성공 필수, webp는 JDK 미지원이라 RIFF 청크(VP8X/VP8/VP8L)에서 차원 파싱(fail-closed).
+- 매직 바이트(jpg/png/webp) → **실제 디코딩 검증**: jpeg/png는 헤더 차원 선검사 후 ImageIO 디코딩 성공 필수, webp는 JDK 미지원이라 RIFF 청크 순회 후 VP8/VP8L 비트스트림 헤더에서 차원 파싱(fail-closed — VP8X 단독·애니메이션 등 비트스트림 없는 컨테이너 거부).
 - 차원 상한: 변당 ≤10,000px, 총 ≤2,500만px — 디코딩 폭탄은 래스터 할당 전 차원 게이트에서 차단.
 - 선언 Content-Type이 `image/*`인데 감지 mime과 다르면 400.
 - 기존 유지: 장당 ≤10MB(multipart 상한과 이중), 샵당 ≤10장, 저장 키는 서버 생성 UUID(확장자는 감지 mime 기준), DB 실패 시 고아 파일 삭제, 공개 서빙은 PUBLISHED+visible 지역 연결분만.
@@ -62,6 +63,8 @@
 3. **경고 로그 감시**: `admin login failed`/`locked`·`rate limit exceeded`·`rejected upload` WARN 반복 시 비정상 접근으로 간주 — IP·계정 확인.
 4. **감사 이력 확인**: `GET /api/admin/audit-logs`에서 비인가 상태 변경·대량 삭제 흔적 점검(주 1회 또는 경고 발생 시).
 5. **레이트리밋 동작 확인**: 로그인 5회 실패 → 429·5분 잠금, 쓰기 분당 한도 초과 → 429. 배포 후 수동 1회 확인.
+6. **지도 키 도메인 제한 확인(배포·도메인 변경 시)**: 카카오 개발자 콘솔 → 앱 → 플랫폼(Web)에 운영 도메인만 등록됐는지 확인하고, 미등록 도메인에서 지도 로드가 거부되는지 브라우저로 1회 검증 후 증빙(스크린샷/콘솔 목록)을 남긴다.
+7. **로그 위조 방지**: 사용자 입력(사용자명·URI·Content-Type)은 `LogSafe`로 제어문자 제거·길이 상한 후 로깅한다.
 
 ## 검증
 

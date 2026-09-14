@@ -45,13 +45,26 @@ class SecurityBaselineTest extends AbstractIntegrationTest {
         return bos.toByteArray();
     }
 
-    // VP8X 컨테이너 — 디코딩 없이 헤더만으로 차원을 선언하는 최소 webp
-    private static byte[] webpVp8x(int w, int h) {
+    // 최소 VP8L 비트스트림 청크를 가진 webp — 헤더만으로 차원을 선언한다
+    private static byte[] webpVp8l(int w, int h) {
+        byte[] b = new byte[26]; // 12 RIFF헤더 + 8 청크헤더 + 5 데이터 + 1 패딩
+        System.arraycopy(new byte[]{'R','I','F','F'}, 0, b, 0, 4);
+        putLe32(b, 4, b.length - 8);
+        System.arraycopy(new byte[]{'W','E','B','P','V','P','8','L'}, 0, b, 8, 8);
+        putLe32(b, 16, 5); // VP8L chunk size
+        b[20] = 0x2F;      // VP8L 서명
+        int bits = (w - 1) | ((h - 1) << 14);
+        putLe32(b, 21, bits);
+        return b;
+    }
+
+    // 비트스트림 없는 VP8X 컨테이너 — 거부되어야 한다
+    private static byte[] webpVp8xOnly(int w, int h) {
         byte[] b = new byte[30];
         System.arraycopy(new byte[]{'R','I','F','F'}, 0, b, 0, 4);
-        putLe32(b, 4, 22); // RIFF size = total - 8
+        putLe32(b, 4, b.length - 8);
         System.arraycopy(new byte[]{'W','E','B','P','V','P','8','X'}, 0, b, 8, 8);
-        putLe32(b, 16, 10); // VP8X chunk size
+        putLe32(b, 16, 10);
         putLe24(b, 24, w - 1);
         putLe24(b, 27, h - 1);
         return b;
@@ -160,13 +173,22 @@ class SecurityBaselineTest extends AbstractIntegrationTest {
     void uploadRejectsWebpWithAbsurdDimensions() throws Exception {
         var session = login();
         long shopId = shopId("가상테라피A");
-        MockMultipartFile huge = new MockMultipartFile("file", "h.webp", "image/webp", webpVp8x(20000, 20000));
+        MockMultipartFile huge = new MockMultipartFile("file", "h.webp", "image/webp", webpVp8l(16384, 16384));
         mvc.perform(multipart("/api/admin/shops/" + shopId + "/photos").file(huge).with(csrf()).session(session))
                 .andExpect(status().isBadRequest());
 
-        MockMultipartFile ok = new MockMultipartFile("file", "o.webp", "image/webp", webpVp8x(100, 100));
+        MockMultipartFile ok = new MockMultipartFile("file", "o.webp", "image/webp", webpVp8l(100, 100));
         mvc.perform(multipart("/api/admin/shops/" + shopId + "/photos").file(ok).with(csrf()).session(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.mimeType").value("image/webp"));
+    }
+
+    @Test
+    void uploadRejectsWebpContainerWithoutBitstream() throws Exception {
+        var session = login();
+        long shopId = shopId("가상테라피A");
+        MockMultipartFile f = new MockMultipartFile("file", "x.webp", "image/webp", webpVp8xOnly(100, 100));
+        mvc.perform(multipart("/api/admin/shops/" + shopId + "/photos").file(f).with(csrf()).session(session))
+                .andExpect(status().isBadRequest());
     }
 }
