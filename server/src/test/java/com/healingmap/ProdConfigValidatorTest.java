@@ -75,6 +75,15 @@ class ProdConfigValidatorTest {
     }
 
     @Test
+    void failsWhenPhotoDirNotAbsolute() {
+        MockEnvironment env = base().withProperty("app.photo-dir", "uploads");
+        assertThatThrownBy(() -> new ProdConfigValidator(env))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("app.photo-dir")
+                .hasMessageContaining("absolute");
+    }
+
+    @Test
     void collectsAllViolationsAtOnce() {
         MockEnvironment env = new MockEnvironment();
         assertThatThrownBy(() -> new ProdConfigValidator(env))

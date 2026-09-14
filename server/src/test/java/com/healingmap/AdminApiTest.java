@@ -39,7 +39,9 @@ class AdminApiTest extends AbstractIntegrationTest {
 
     @Test
     void loginRejectsBadPassword() throws Exception {
+        // 전용 IP로 격리 — per-IP 실패 카운터가 다른 테스트의 기본 IP 로그인에 누적되지 않게 한다
         mvc.perform(post("/api/admin/auth/login").with(csrf())
+                        .remoteAddress("10.6.6.6")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\":\"admin\",\"password\":\"wrong\"}"))
                 .andExpect(status().isUnauthorized());

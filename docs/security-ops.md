@@ -20,7 +20,7 @@
 
 - 비밀정보는 `.env`/환경변수로만 주입 — `server/.env.example`·`web/.env.example`만 버전 관리. `.env`는 `.gitignore` 처리됨.
 - prod 필수 env: `DATABASE_URL`, `DB_USER`, `DB_PASSWORD`, `PHOTO_DIR`. 미설정 시 플레이스홀더 해석 실패 또는 `ProdConfigValidator`가 기동 중단.
-- `ProdConfigValidator`(prod·staging 전용) 검사 항목: datasource url/username/password·`app.photo-dir` 비어있지 않음, `server.servlet.session.cookie.secure=true`, `spring.flyway.clean-disabled=true`. 위반은 전부 모아 `IllegalStateException`으로 보고.
+- `ProdConfigValidator`(prod·staging 전용) 검사 항목: datasource url/username/password 비어있지 않음, `app.photo-dir` 비어있지 않고 **절대 경로**여야 함, `server.servlet.session.cookie.secure=true`, `spring.flyway.clean-disabled=true`. 위반은 전부 모아 `IllegalStateException`으로 보고.
 - 저장소 내 서버 비밀정보 없음을 확인: dev seed의 `admin/admin-dev-only`는 bcrypt 해시 + dev 전용 주석, 운영 계정은 별도 발급·교체 대상.
 - 지도 키: `VITE_KAKAO_MAP_KEY`는 JS 키로 번들 노출 허용. 비밀정보가 아니며 **카카오 콘솔 허용 도메인 등록**으로 보호. REST/로컬 키는 서버 `.env` 전용, 클라이언트·저장소 포함 금지.
 
@@ -28,11 +28,12 @@
 
 | 대상 | 규칙 | 키 |
 |---|---|---|
-| `POST /api/admin/auth/login` | 분당 30회 시도(`LOGIN_ATTEMPT_RATE_LIMIT`) + 실패 5회 → 5분 잠금(429) | username+IP |
+| `POST /api/admin/auth/login` | 분당 30회 시도(`LOGIN_ATTEMPT_RATE_LIMIT`) **계정별·IP별 각각** + 실패 5회 → 5분 잠금(429) **계정·IP 어느 쪽이든** | username, IP (독립 2축) |
 | `/api/admin/**` 쓰기(POST/PUT/DELETE/PATCH) | 분당 60회(`ADMIN_WRITE_RATE_LIMIT`), 초과 429 | 인증 시 username, 아니면 IP |
 | `POST /api/reports` | IP당 시간당 10건, 초과 429 | IP |
 
-- 공용 `RateLimiter`: 슬라이딩 윈도우, 키 상한 10,000 — 만료 엔트리 우선, 초과 시 가장 오래 쉰 키부터 축소(전역 리셋 없음 — 한도 우회 방지). 로그인 실패 카운터도 동일 상한이며 활성 잠금 키는 제거하지 않는다.
+- 공용 `RateLimiter`: 슬라이딩 윈도우, 키 상한 10,000 — 상한 도달 시 만료 엔트리를 먼저 정리해 수용력 회복, 그래도 초과면 가장 오래 쉰 키부터 축소(전역 리셋 없음 — 한도 우회 방지). 로그인 실패 카운터도 동일 상한이며 활성 잠금 키는 제거하지 않는다.
+- 로그인 한도는 계정·IP 2축 독립 적용: IP를 바꿔도 계정 잠금이 유지되고, 계정을 바꿔도 IP 잠금이 유지된다. 성공한 로그인은 해당 계정 카운터만 초기화한다(IP 카운터는 유지 — 유효 계정 성공으로 IP 한도를 리셋하는 우회 차단). 잠금 만료 후 첫 실패는 카운트 1부터 재개해 공유 IP의 영구 잠금을 방지한다.
 - 관리자 응답에는 `Cache-Control: no-store` 부여.
 
 ## 4. 보안 헤더·세션·CSRF
@@ -52,7 +53,7 @@
 
 ## 6. 감사·운영 로그 민감정보
 
-- `AuditLogger`가 summary 직렬화 전 정화: `password|secret|token|credential|apikey` 키는 `***`, 전화번호 패턴은 `NNN-****-NNNN`로 부분 마스킹(중첩 맵·리스트 재귀).
+- `AuditLogger`가 summary 직렬화 전 정화: `password|secret|token|credential|apikey` 키와 업소 PII·위치 필드(`address`, `roadAddress`/`road_address`, `intro`, `lat`/`latitude`, `lng`/`longitude`, `phone`)는 값을 `***`로 전체 마스킹하되 필드명은 유지해 변경 추적이 가능하다. 그 외 문자열 안의 전화번호 패턴은 `NNN-****-NNNN`로 부분 마스킹(중첩 맵·리스트 재귀).
 - 운영 로그는 SLF4J로 인증 성공/실패·잠금·레이트리밋·업로드 거부만 기록 — 비밀번호·토큰·파일 내용 로깅 금지. 사용자 GPS 좌표는 수집 자체 없음(EX-09).
 - 로그 레벨: prod `root=warn, com.healingmap=info`, dev `debug`.
 
@@ -68,8 +69,9 @@
 
 ## 검증
 
-- `SecurityBaselineTest` 9개: 보안 헤더, CSRF 없는 쓰기 403, 로그인 5회 실패→429 잠금, 감사 전화번호 마스킹, 디코딩 불가 jpeg 400, 실 인코딩 png 200, Content-Type 불일치 400, webp(VP8L·VP8 허용, 초대형 차원·비트스트림 없는 컨테이너 400).
+- `SecurityBaselineTest` 11개: 보안 헤더, CSRF 없는 쓰기 403, 로그인 5회 실패→429 잠금, IP 로테이션 후 계정 잠금 유지, 계정 로테이션 후 IP 잠금 유지, 감사 PII 마스킹, 디코딩 불가 jpeg 400, 실 인코딩 png 200, Content-Type 불일치 400, webp(VP8L·VP8 허용, 초대형 차원·비트스트림 없는 컨테이너 400).
 - `AdminWriteRateLimitTest` 2개: 관리자 쓰기 분당 한도 429·읽기 무영향, 로그인 분당 시도 한도.
-- `ProdConfigValidatorTest` 7개: prod/staging 필수값·secure·clean-disabled·photo-dir 누락/위반 시 fail-fast.
-- `AuditMaskingTest` 3개: 비밀키 전체 마스킹·중첩 전화번호·비하이픈 번호.
+- `RateLimiterTest` 3개: 키 상한 도달 시 만료 키 정리로 수용력 회복, 활성 한도 비파괴, 부분 만료 맵 동작(결정적 Clock).
+- `ProdConfigValidatorTest` 8개: prod/staging 필수값·secure·clean-disabled·photo-dir 누락/상대경로 위반 시 fail-fast.
+- `AuditMaskingTest` 5개: 비밀키 전체 마스킹·중첩 PII 필드·임의 깊이/대소문자·비하이픈 번호.
 - 서버 전체 green (Testcontainers PostgreSQL 16).

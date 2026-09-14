@@ -18,6 +18,10 @@ public class AuditLogger {
     // 민감 키는 값 전체를 지우고, 전화번호 패턴은 문자열 안에서 부분 마스킹한다 (tech-design §5)
     private static final Pattern SECRET_KEY =
             Pattern.compile("(?i).*(password|passwd|secret|token|credential|apikey|api_key).*");
+    // 업소 PII·위치 필드 — 값은 전체 마스킹하되 필드명은 감사 추적용으로 유지한다
+    private static final java.util.Set<String> PII_KEYS = java.util.Set.of(
+            "address", "roadaddress", "road_address", "intro", "lat", "lng",
+            "latitude", "longitude", "phone");
     private static final Pattern PHONE_RE =
             Pattern.compile("(\\d{2,4}-)\\d{3,4}(-\\d{4})");
     private static final Pattern BARE_PHONE_RE =
@@ -47,7 +51,8 @@ public class AuditLogger {
 
     @SuppressWarnings("unchecked")
     private static Object sanitize(String key, Object value) {
-        if (key != null && SECRET_KEY.matcher(key).matches()) return "***";
+        if (key != null && (SECRET_KEY.matcher(key).matches()
+                || PII_KEYS.contains(key.toLowerCase(java.util.Locale.ROOT)))) return "***";
         if (value instanceof Map<?, ?> map) {
             Map<String, Object> out = new LinkedHashMap<>();
             map.forEach((k, v) -> out.put(String.valueOf(k), sanitize(String.valueOf(k), v)));

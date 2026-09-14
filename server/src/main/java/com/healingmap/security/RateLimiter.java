@@ -51,13 +51,13 @@ public class RateLimiter {
     }
 
     private void evictIfNeeded(long now) {
-        if (events.size() <= maxKeys) return;
+        if (events.size() < maxKeys) return; // 상한 도달 시에도 만료 키는 먼저 정리해 수용력 회복
         long cutoff = now - windowMillis;
         // 1) 윈도우 밖 이벤트 정리 후 빈 키 제거
         events.entrySet().removeIf(e -> {
             Deque<Long> q = e.getValue();
             synchronized (q) {
-                while (!q.isEmpty() && q.peekFirst() < cutoff) q.pollFirst();
+                while (!q.isEmpty() && q.peekFirst() <= cutoff) q.pollFirst();
                 return q.isEmpty();
             }
         });

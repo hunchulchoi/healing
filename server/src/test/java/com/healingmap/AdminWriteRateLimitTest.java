@@ -51,14 +51,16 @@ class AdminWriteRateLimitTest extends AbstractIntegrationTest {
 
     @Test
     void loginAttemptsRateLimitedPerMinute() throws Exception {
-        // 잠금(5회) 도달 전 분당 시도 한도(4)가 먼저 429를 반환
+        // 잠금(5회) 도달 전 분당 시도 한도(4)가 먼저 429를 반환 — 전용 IP로 다른 로그인 테스트와 격리
         for (int i = 0; i < 4; i++) {
             mvc.perform(post("/api/admin/auth/login").with(csrf())
+                            .remoteAddress("10.5.5.5")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"username\":\"rateprobe\",\"password\":\"bad\"}"))
                     .andExpect(status().isUnauthorized());
         }
         mvc.perform(post("/api/admin/auth/login").with(csrf())
+                        .remoteAddress("10.5.5.5")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\":\"rateprobe\",\"password\":\"bad\"}"))
                 .andExpect(status().isTooManyRequests());

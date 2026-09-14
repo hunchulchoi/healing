@@ -18,6 +18,11 @@ public class ProdConfigValidator {
         requireNonBlank(env, problems, "spring.datasource.username");
         requireNonBlank(env, problems, "spring.datasource.password");
         requireNonBlank(env, problems, "app.photo-dir");
+        String photoDir = prop(env, "app.photo-dir");
+        if (photoDir != null && !photoDir.isBlank()
+                && !java.nio.file.Path.of(photoDir).isAbsolute()) {
+            problems.add("app.photo-dir must be an absolute path in prod/staging");
+        }
         if (!"true".equalsIgnoreCase(prop(env, "server.servlet.session.cookie.secure"))) {
             problems.add("server.servlet.session.cookie.secure must be true in prod/staging");
         }

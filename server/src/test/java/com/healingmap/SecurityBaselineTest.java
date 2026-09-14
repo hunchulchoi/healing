@@ -113,16 +113,52 @@ class SecurityBaselineTest extends AbstractIntegrationTest {
 
     @Test
     void loginLocksOutAfterRepeatedFailures() throws Exception {
-        // 존재하지 않는 계정으로 격리 — 다른 테스트의 admin 실패 카운터와 무관
+        // 존재하지 않는 계정 + 전용 IP로 격리 — per-IP 잠금이 다른 테스트의 127.0.0.1 로그인을 오염시키지 않게 한다
         for (int i = 0; i < 5; i++) {
             mvc.perform(post("/api/admin/auth/login").with(csrf())
+                            .remoteAddress("10.7.7.7")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"username\":\"lockprobe\",\"password\":\"bad\"}"))
                     .andExpect(status().isUnauthorized());
         }
         mvc.perform(post("/api/admin/auth/login").with(csrf())
+                        .remoteAddress("10.7.7.7")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\":\"lockprobe\",\"password\":\"bad\"}"))
+                .andExpect(status().isTooManyRequests());
+    }
+
+    @Test
+    void accountLockSurvivesIpRotation() throws Exception {
+        // 동일 계정으로 IP를 바꿔가며 5회 실패 → 새 IP에서도 잠금 유지
+        for (int i = 0; i < 5; i++) {
+            mvc.perform(post("/api/admin/auth/login").with(csrf())
+                            .remoteAddress("10.9.9." + i)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"username\":\"iprotate\",\"password\":\"bad\"}"))
+                    .andExpect(status().isUnauthorized());
+        }
+        mvc.perform(post("/api/admin/auth/login").with(csrf())
+                        .remoteAddress("10.9.9.99")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"iprotate\",\"password\":\"bad\"}"))
+                .andExpect(status().isTooManyRequests());
+    }
+
+    @Test
+    void ipLockSurvivesUsernameRotation() throws Exception {
+        // 동일 IP에서 계정을 바꿔가며 5회 실패 → 새 계정 시도도 잠금
+        for (int i = 0; i < 5; i++) {
+            mvc.perform(post("/api/admin/auth/login").with(csrf())
+                            .remoteAddress("10.8.8.8")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"username\":\"userotate" + i + "\",\"password\":\"bad\"}"))
+                    .andExpect(status().isUnauthorized());
+        }
+        mvc.perform(post("/api/admin/auth/login").with(csrf())
+                        .remoteAddress("10.8.8.8")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"userotate-new\",\"password\":\"bad\"}"))
                 .andExpect(status().isTooManyRequests());
     }
 
@@ -148,7 +184,9 @@ class SecurityBaselineTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk()).andReturn();
         String body = logs.getResponse().getContentAsString();
         assertThat(body).doesNotContain("0507-1234-5678");
-        assertThat(body).contains("****");
+        assertThat(body).doesNotContain("경기도 고양시 일산동구 가상로 1");
+        // 필드명은 유지하되 값은 전체 마스킹 (summary는 jsonb 이중 직렬화되므로 이스케이프 형태로 검증)
+        assertThat(body).contains("\\\"phone\\\": \\\"***\\\"").contains("\\\"address\\\": \\\"***\\\"");
     }
 
     @Test
