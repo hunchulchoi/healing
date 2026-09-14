@@ -58,6 +58,19 @@ class SecurityBaselineTest extends AbstractIntegrationTest {
         return b;
     }
 
+    // 최소 VP8(lossy) 비트스트림 청크 — 시작코드 9D 01 2A + 14bit 차원
+    private static byte[] webpVp8(int w, int h) {
+        byte[] b = new byte[30]; // 12 RIFF헤더 + 8 청크헤더 + 10 데이터
+        System.arraycopy(new byte[]{'R','I','F','F'}, 0, b, 0, 4);
+        putLe32(b, 4, b.length - 8);
+        System.arraycopy(new byte[]{'W','E','B','P','V','P','8',' '}, 0, b, 8, 8);
+        putLe32(b, 16, 10);
+        b[23] = (byte) 0x9D; b[24] = 0x01; b[25] = 0x2A; // 시작코드
+        b[26] = (byte) w; b[27] = (byte) (w >> 8);
+        b[28] = (byte) h; b[29] = (byte) (h >> 8);
+        return b;
+    }
+
     // 비트스트림 없는 VP8X 컨테이너 — 거부되어야 한다
     private static byte[] webpVp8xOnly(int w, int h) {
         byte[] b = new byte[30];
@@ -179,6 +192,12 @@ class SecurityBaselineTest extends AbstractIntegrationTest {
 
         MockMultipartFile ok = new MockMultipartFile("file", "o.webp", "image/webp", webpVp8l(100, 100));
         mvc.perform(multipart("/api/admin/shops/" + shopId + "/photos").file(ok).with(csrf()).session(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.mimeType").value("image/webp"));
+
+        // lossy VP8 비트스트림도 허용 (byte 부호 확장 회귀 방지)
+        MockMultipartFile lossy = new MockMultipartFile("file", "l.webp", "image/webp", webpVp8(640, 480));
+        mvc.perform(multipart("/api/admin/shops/" + shopId + "/photos").file(lossy).with(csrf()).session(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.mimeType").value("image/webp"));
     }

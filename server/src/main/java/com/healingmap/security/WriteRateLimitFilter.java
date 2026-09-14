@@ -40,6 +40,7 @@ public class WriteRateLimitFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
             throws ServletException, IOException {
+        res.setHeader("Cache-Control", "no-store");
         if (WRITE_METHODS.contains(req.getMethod()) && !LOGIN_PATH.equals(req.getRequestURI())) {
             String key = principalOrIp(req);
             if (!limiter.tryAcquire(key)) {
@@ -51,7 +52,6 @@ public class WriteRateLimitFilter extends OncePerRequestFilter {
                 return;
             }
         }
-        res.setHeader("Cache-Control", "no-store");
         chain.doFilter(req, res);
     }
 

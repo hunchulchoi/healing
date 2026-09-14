@@ -32,7 +32,14 @@ public class RateLimiter {
     /** 이벤트 1건을 기록한다. 윈도우 내 허용량 초과 시 false. */
     public boolean tryAcquire(String key) {
         long now = clock.millis();
-        Deque<Long> q = events.computeIfAbsent(key, k -> new ArrayDeque<>());
+        Deque<Long> q = events.get(key);
+        if (q == null) {
+            if (events.size() >= maxKeys) {
+                evictIfNeeded(now);
+                if (events.size() >= maxKeys) return false; // 맵 포화 — 신규 키 fail-closed
+            }
+            q = events.computeIfAbsent(key, k -> new ArrayDeque<>());
+        }
         boolean allowed;
         synchronized (q) {
             while (!q.isEmpty() && now - q.peekFirst() >= windowMillis) q.pollFirst();
@@ -55,10 +62,11 @@ public class RateLimiter {
             }
         });
         // 2) 그래도 초과면 가장 오래 쉰 키부터 상한까지 축소 — 전역 clear 금지(한도 리셋 우회 방지)
-        if (events.size() > maxKeys) {
+        int excess = events.size() - maxKeys;
+        if (excess > 0) {
             events.entrySet().stream()
                     .sorted(Comparator.comparingLong(e -> lastSeen(e.getValue())))
-                    .limit(events.size() - maxKeys)
+                    .limit(excess)
                     .forEach(e -> events.remove(e.getKey(), e.getValue()));
         }
     }

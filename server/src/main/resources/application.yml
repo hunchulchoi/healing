@@ -66,6 +66,7 @@ spring:
     password: ${DB_PASSWORD}
   flyway:
     locations: classpath:db/migration
+    clean-disabled: true
 server:
   forward-headers-strategy: framework
   servlet:
@@ -91,6 +92,7 @@ spring:
     password: ${DB_PASSWORD}
   flyway:
     locations: classpath:db/migration
+    clean-disabled: true
 server:
   forward-headers-strategy: framework
   servlet:

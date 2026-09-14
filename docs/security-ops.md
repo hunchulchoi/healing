@@ -45,7 +45,7 @@
 
 ## 5. 업로드 안전성
 
-- 매직 바이트(jpg/png/webp) → **실제 디코딩 검증**: jpeg/png는 헤더 차원 선검사 후 ImageIO 디코딩 성공 필수, webp는 JDK 미지원이라 RIFF 청크 순회 후 VP8/VP8L 비트스트림 헤더에서 차원 파싱(fail-closed — VP8X 단독·애니메이션 등 비트스트림 없는 컨테이너 거부).
+- 매직 바이트(jpg/png/webp) → **실제 디코딩 검증**: jpeg/png는 헤더 차원 선검사 후 ImageIO 디코딩 성공 필수, webp는 JDK 미지원이라 RIFF 청크 순회 후 VP8/VP8L 비트스트림 헤더에서 차원 파싱(fail-closed — 비트스트림 없는 컨테이너·애니메이션 거부, VP8X 캔버스 차원도 상한 검사).
 - 차원 상한: 변당 ≤10,000px, 총 ≤2,500만px — 디코딩 폭탄은 래스터 할당 전 차원 게이트에서 차단.
 - 선언 Content-Type이 `image/*`인데 감지 mime과 다르면 400.
 - 기존 유지: 장당 ≤10MB(multipart 상한과 이중), 샵당 ≤10장, 저장 키는 서버 생성 UUID(확장자는 감지 mime 기준), DB 실패 시 고아 파일 삭제, 공개 서빙은 PUBLISHED+visible 지역 연결분만.
@@ -68,7 +68,8 @@
 
 ## 검증
 
-- `SecurityBaselineTest` 8개: 보안 헤더, CSRF 없는 쓰기 403, 로그인 5회 실패→429 잠금, 감사 전화번호 마스킹, 디코딩 불가 jpeg 400, 실 인코딩 png 200, Content-Type 불일치 400, webp 허용/초대형 차원 400.
+- `SecurityBaselineTest` 9개: 보안 헤더, CSRF 없는 쓰기 403, 로그인 5회 실패→429 잠금, 감사 전화번호 마스킹, 디코딩 불가 jpeg 400, 실 인코딩 png 200, Content-Type 불일치 400, webp(VP8L·VP8 허용, 초대형 차원·비트스트림 없는 컨테이너 400).
 - `AdminWriteRateLimitTest` 2개: 관리자 쓰기 분당 한도 429·읽기 무영향, 로그인 분당 시도 한도.
-- `ProdConfigValidatorTest` 7개: prod 필수값·secure·clean-disabled·photo-dir 누락/위반 시 fail-fast.
-- 서버 전체 60/60 green (Testcontainers PostgreSQL 16).
+- `ProdConfigValidatorTest` 7개: prod/staging 필수값·secure·clean-disabled·photo-dir 누락/위반 시 fail-fast.
+- `AuditMaskingTest` 3개: 비밀키 전체 마스킹·중첩 전화번호·비하이픈 번호.
+- 서버 전체 green (Testcontainers PostgreSQL 16).

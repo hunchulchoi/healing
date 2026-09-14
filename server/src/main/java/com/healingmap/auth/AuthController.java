@@ -55,14 +55,15 @@ public class AuthController {
             return ResponseEntity.badRequest().body(Map.of("error", "missing credentials"));
         }
         String who = LogSafe.of(req.username());
+        String ip = LogSafe.of(request.getRemoteAddr());
         String key = req.username() + "|" + request.getRemoteAddr();
         if (!attemptLimiter.tryAcquire(key)) {
-            log.warn("login attempt rate limit exceeded username={} ip={}", who, request.getRemoteAddr());
+            log.warn("login attempt rate limit exceeded username={} ip={}", who, ip);
             return ResponseEntity.status(429).body(Map.of("error", "too many attempts"));
         }
         FailCount fc = failures.get(key);
         if (fc != null && fc.lockedUntil() != null && fc.lockedUntil().isAfter(Instant.now())) {
-            log.warn("login rejected — locked key username={} ip={}", who, request.getRemoteAddr());
+            log.warn("login rejected — locked key username={} ip={}", who, ip);
             return ResponseEntity.status(429).body(Map.of("error", "too many attempts"));
         }
         try {
@@ -78,7 +79,7 @@ public class AuthController {
             jdbc.update("UPDATE admin_users SET last_login_at=now() WHERE username=?", req.username());
             Map<String, Object> profile = jdbc.queryForMap(
                     "SELECT display_name, role FROM admin_users WHERE username=?", req.username());
-            log.info("admin login success username={} ip={}", who, request.getRemoteAddr());
+            log.info("admin login success username={} ip={}", who, ip);
             return ResponseEntity.ok(Map.of(
                     "displayName", profile.get("display_name"),
                     "role", profile.get("role")));
@@ -90,7 +91,7 @@ public class AuthController {
                         n >= MAX_FAILURES ? Instant.now().plusSeconds(LOCK_SECONDS) : null,
                         Instant.now());
             });
-            log.warn("admin login failed username={} ip={}", who, request.getRemoteAddr());
+            log.warn("admin login failed username={} ip={}", who, ip);
             return ResponseEntity.status(401).body(Map.of("error", "invalid credentials"));
         }
     }
@@ -108,11 +109,13 @@ public class AuthController {
     private void boundFailureKeys() {
         if (failures.size() <= MAX_TRACKED_KEYS) return;
         Instant now = Instant.now();
+        int excess = failures.size() - MAX_TRACKED_KEYS;
+        if (excess <= 0) return;
         failures.entrySet().stream()
                 .filter(e -> e.getValue().lockedUntil() == null
                         || e.getValue().lockedUntil().isBefore(now))
                 .sorted(Comparator.comparingLong(e -> e.getValue().lastAttempt().toEpochMilli()))
-                .limit(failures.size() - MAX_TRACKED_KEYS)
+                .limit(excess)
                 .forEach(e -> failures.remove(e.getKey(), e.getValue()));
     }
 }

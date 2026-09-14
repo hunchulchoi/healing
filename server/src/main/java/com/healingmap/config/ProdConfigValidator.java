@@ -19,20 +19,20 @@ public class ProdConfigValidator {
         requireNonBlank(env, problems, "spring.datasource.password");
         requireNonBlank(env, problems, "app.photo-dir");
         if (!"true".equalsIgnoreCase(prop(env, "server.servlet.session.cookie.secure"))) {
-            problems.add("server.servlet.session.cookie.secure must be true in prod");
+            problems.add("server.servlet.session.cookie.secure must be true in prod/staging");
         }
         if (!"true".equalsIgnoreCase(prop(env, "spring.flyway.clean-disabled"))) {
-            problems.add("spring.flyway.clean-disabled must be true in prod");
+            problems.add("spring.flyway.clean-disabled must be true in prod/staging");
         }
         if (!problems.isEmpty()) {
-            throw new IllegalStateException("prod config invalid: " + String.join("; ", problems));
+            throw new IllegalStateException("prod/staging config invalid: " + String.join("; ", problems));
         }
     }
 
     private static void requireNonBlank(Environment env, List<String> problems, String key) {
         String v = prop(env, key);
         if (v == null || v.isBlank()) {
-            problems.add(key + " is required in prod");
+            problems.add(key + " is required in prod/staging");
         }
     }
 

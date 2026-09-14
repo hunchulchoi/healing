@@ -60,14 +60,13 @@ public final class ImageInspector {
             } finally {
                 reader.dispose();
             }
-        } catch (IOException | RuntimeException e) {
+        } catch (IOException | RuntimeException | OutOfMemoryError e) {
             return null;
         }
     }
 
     // RIFF 'WEBP' 이후 청크 순회 — 실제 비트스트림 청크(VP8/VP8L)에서 차원 추출.
-    // VP8X 단독·애니메이션(ANMF) 등 비트스트림 없는 컨테이너는 거부(fail-closed).
-    // 알 수 없는 청크(ICCP/EXIF 등)는 건너뛴다.
+    // VP8X 캔버스 차원도 상한 검사(렌더링 기준). 비트스트림 없는 컨테이너·애니메이션(ANMF)은 거부(fail-closed).
     private static int[] sniffWebp(byte[] b) {
         int off = 12;
         while (off + 8 <= b.length) {
@@ -78,6 +77,11 @@ public final class ImageInspector {
             switch (fourcc) {
                 case "VP8 " -> { return vp8Lossy(b, data, size); }
                 case "VP8L" -> { return vp8Lossless(b, data, size); }
+                case "VP8X" -> {
+                    // 확장 컨테이너 캔버스 상한 — 비트스트림 여부는 계속 탐색
+                    if (size < 10 || !dimsOk(le24(b, data + 4) + 1, le24(b, data + 7) + 1)) return null;
+                    off = data + size + (size & 1);
+                }
                 default -> off = data + size + (size & 1);
             }
         }
@@ -85,8 +89,9 @@ public final class ImageInspector {
     }
 
     private static int[] vp8Lossy(byte[] b, int data, int size) {
-        // 프레임 태그 3B + 시작코드 9D 01 2A + 14bit 너비/높이
-        if (size < 10 || b[data + 3] != 0x9D || b[data + 4] != 0x01 || b[data + 5] != 0x2A) return null;
+        // 프레임 태그 3B + 시작코드 9D 01 2A + 14bit 너비/높이 (byte 부호 확장 주의 — &0xFF 필수)
+        if (size < 10 || (b[data + 3] & 0xFF) != 0x9D
+                || (b[data + 4] & 0xFF) != 0x01 || (b[data + 5] & 0xFF) != 0x2A) return null;
         return new int[]{le16(b, data + 6) & 0x3FFF, le16(b, data + 8) & 0x3FFF};
     }
 
