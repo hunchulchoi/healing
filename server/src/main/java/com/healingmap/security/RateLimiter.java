@@ -2,6 +2,7 @@ package com.healingmap.security;
 
 import java.time.Clock;
 import java.util.ArrayDeque;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -45,6 +46,7 @@ public class RateLimiter {
     private void evictIfNeeded(long now) {
         if (events.size() <= maxKeys) return;
         long cutoff = now - windowMillis;
+        // 1) 윈도우 밖 이벤트 정리 후 빈 키 제거
         events.entrySet().removeIf(e -> {
             Deque<Long> q = e.getValue();
             synchronized (q) {
@@ -52,7 +54,18 @@ public class RateLimiter {
                 return q.isEmpty();
             }
         });
-        // 만료 정리 후에도 초과면 — 메모리 보호를 위해 전부 버린다 (카운터만 손실)
-        if (events.size() > maxKeys) events.clear();
+        // 2) 그래도 초과면 가장 오래 쉰 키부터 상한까지 축소 — 전역 clear 금지(한도 리셋 우회 방지)
+        if (events.size() > maxKeys) {
+            events.entrySet().stream()
+                    .sorted(Comparator.comparingLong(e -> lastSeen(e.getValue())))
+                    .limit(events.size() - maxKeys)
+                    .forEach(e -> events.remove(e.getKey(), e.getValue()));
+        }
+    }
+
+    private static long lastSeen(Deque<Long> q) {
+        synchronized (q) {
+            return q.isEmpty() ? Long.MIN_VALUE : q.peekLast();
+        }
     }
 }

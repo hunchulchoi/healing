@@ -31,7 +31,7 @@
 | `/api/admin/**` 쓰기(POST/PUT/DELETE/PATCH) | 분당 60회(`ADMIN_WRITE_RATE_LIMIT`), 초과 429 | 인증 시 username, 아니면 IP |
 | `POST /api/reports` | IP당 시간당 10건, 초과 429 | IP |
 
-- 공용 `RateLimiter`: 슬라이딩 윈도우, 키 상한 10,000 — 만료 엔트리 우선 정리 후 초과 시 초기화(메모리 bounded). 로그인 실패 카운터도 동일 상한 적용.
+- 공용 `RateLimiter`: 슬라이딩 윈도우, 키 상한 10,000 — 만료 엔트리 우선, 초과 시 가장 오래 쉰 키부터 축소(전역 리셋 없음 — 한도 우회 방지). 로그인 실패 카운터도 동일 상한이며 활성 잠금 키는 제거하지 않는다.
 - 관리자 응답에는 `Cache-Control: no-store` 부여.
 
 ## 4. 보안 헤더·세션·CSRF
@@ -44,8 +44,8 @@
 
 ## 5. 업로드 안전성
 
-- 매직 바이트(jpg/png/webp) → **실제 디코딩 검증**: jpeg/png는 ImageIO 디코딩 성공 필수, webp는 JDK 미지원이라 RIFF 청크(VP8X/VP8/VP8L)에서 차원 파싱(fail-closed).
-- 차원 상한: 변당 ≤10,000px, 총 ≤5,000만px — 디코딩 폭탄 차단.
+- 매직 바이트(jpg/png/webp) → **실제 디코딩 검증**: jpeg/png는 헤더 차원 선검사 후 ImageIO 디코딩 성공 필수, webp는 JDK 미지원이라 RIFF 청크(VP8X/VP8/VP8L)에서 차원 파싱(fail-closed).
+- 차원 상한: 변당 ≤10,000px, 총 ≤2,500만px — 디코딩 폭탄은 래스터 할당 전 차원 게이트에서 차단.
 - 선언 Content-Type이 `image/*`인데 감지 mime과 다르면 400.
 - 기존 유지: 장당 ≤10MB(multipart 상한과 이중), 샵당 ≤10장, 저장 키는 서버 생성 UUID(확장자는 감지 mime 기준), DB 실패 시 고아 파일 삭제, 공개 서빙은 PUBLISHED+visible 지역 연결분만.
 

@@ -17,6 +17,7 @@ import org.springframework.security.web.context.HttpSessionSecurityContextReposi
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -35,7 +36,7 @@ public class AuthController {
     private final Map<String, FailCount> failures = new ConcurrentHashMap<>();
     private final RateLimiter attemptLimiter;
 
-    private record FailCount(int count, Instant lockedUntil) {}
+    private record FailCount(int count, Instant lockedUntil, Instant lastAttempt) {}
 
     public AuthController(AuthenticationManager authManager, JdbcTemplate jdbc,
                           @Value("${app.security.login-attempt-rate-limit:30}") int attemptsPerMinute) {
@@ -82,7 +83,9 @@ public class AuthController {
             boundFailureKeys();
             failures.compute(key, (k, cur) -> {
                 int n = (cur == null ? 0 : cur.count()) + 1;
-                return new FailCount(n, n >= MAX_FAILURES ? Instant.now().plusSeconds(LOCK_SECONDS) : null);
+                return new FailCount(n,
+                        n >= MAX_FAILURES ? Instant.now().plusSeconds(LOCK_SECONDS) : null,
+                        Instant.now());
             });
             log.warn("admin login failed username={} ip={}", req.username(), request.getRemoteAddr());
             return ResponseEntity.status(401).body(Map.of("error", "invalid credentials"));
@@ -97,11 +100,16 @@ public class AuthController {
         return ResponseEntity.ok(Map.of("ok", true));
     }
 
-    // 실패 카운터 맵 상한 — 만료 잠금부터 정리하고, 그래도 넘치면 전체 초기화(메모리 보호)
+    // 실패 카운터 맵 상한 — 만료·비잠금 키를 오래된 순으로 제거한다.
+    // 활성 잠금 키는 절대 제거하지 않는다(잠금 우회 방지가 메모리 상한보다 우선).
     private void boundFailureKeys() {
         if (failures.size() <= MAX_TRACKED_KEYS) return;
         Instant now = Instant.now();
-        failures.values().removeIf(fc -> fc.lockedUntil() == null || fc.lockedUntil().isBefore(now));
-        if (failures.size() > MAX_TRACKED_KEYS) failures.clear();
+        failures.entrySet().stream()
+                .filter(e -> e.getValue().lockedUntil() == null
+                        || e.getValue().lockedUntil().isBefore(now))
+                .sorted(Comparator.comparingLong(e -> e.getValue().lastAttempt().toEpochMilli()))
+                .limit(failures.size() - MAX_TRACKED_KEYS)
+                .forEach(e -> failures.remove(e.getKey(), e.getValue()));
     }
 }

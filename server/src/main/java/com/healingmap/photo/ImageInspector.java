@@ -1,10 +1,13 @@
 package com.healingmap.photo;
 
 import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Iterator;
 
 // 업로드 이미지 심층 검증: 매직 바이트 + 실제 디코딩(jpeg/png) 또는 RIFF 헤더 차원 파싱(webp).
 // webp는 JDK ImageIO 미지원이라 차원만 헤더에서 읽는다 — 헤더 파싱 실패 시 fail-closed.
@@ -13,7 +16,7 @@ public final class ImageInspector {
     public record ImageInfo(String mime, int width, int height) {}
 
     static final int MAX_DIMENSION = 10_000;
-    static final long MAX_PIXELS = 50_000_000L;
+    static final long MAX_PIXELS = 25_000_000L;
 
     private ImageInspector() {}
 
@@ -41,12 +44,23 @@ public final class ImageInspector {
         return null;
     }
 
+    // 헤더에서 차원을 먼저 읽어 상한 초과 시 디코딩 전에 거부 — 디코딩 폭탄의 래스터 할당 방지
     private static int[] decodeRaster(byte[] b) {
-        try {
-            BufferedImage img = ImageIO.read(new ByteArrayInputStream(b));
-            if (img == null) return null;
-            return new int[]{img.getWidth(), img.getHeight()};
-        } catch (IOException | RuntimeException | OutOfMemoryError e) {
+        try (ImageInputStream iis = ImageIO.createImageInputStream(new ByteArrayInputStream(b))) {
+            Iterator<ImageReader> readers = ImageIO.getImageReaders(iis);
+            if (!readers.hasNext()) return null;
+            ImageReader reader = readers.next();
+            try {
+                reader.setInput(iis, true, true);
+                int w = reader.getWidth(0);
+                int h = reader.getHeight(0);
+                if (!dimsOk(w, h)) return null;
+                BufferedImage img = reader.read(0);
+                return img == null ? null : new int[]{img.getWidth(), img.getHeight()};
+            } finally {
+                reader.dispose();
+            }
+        } catch (IOException | RuntimeException e) {
             return null;
         }
     }
