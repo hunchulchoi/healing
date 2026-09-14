@@ -126,3 +126,18 @@
 - 목록의 모든 id → 상세 200 (목록/상세 집합 일치)
 
 누계 37/37 green.
+
+---
+
+# Issue #16 추가분 — 보안·운영 기본선
+
+상세는 `docs/security-ops.md` 참조.
+
+- 환경 분리: dev(seed·디버그 로그) / prod(비밀정보 env 필수·fail-fast 검증 `ProdConfigValidator`)
+- 요청 제한: 로그인 분당 시도 한도 + 실패 잠금(기존)·관리자 쓰기 분당 60·신고 시간당 10 — 전부 키 상한으로 메모리 bounded
+- 보안 헤더: CSP `default-src 'none'`, nosniff, DENY, no-referrer, Permissions-Policy, HSTS(HTTPS)
+- 업로드: 매직 + 실제 디코딩(jpg/png)·RIFF 차원 파싱(webp), 차원·픽셀 상한, Content-Type 불일치 400
+- 감사 로그: 비밀키 `***`·전화번호 부분 마스킹 후 저장; 운영 로그에 비밀번호·토큰 미기록
+- `server/.env.example`·`web/.env.example` 추가, `.env`는 git 제외 유지
+
+누계 60/60 green.

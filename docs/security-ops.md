@@ -1,0 +1,71 @@
+# 보안·운영 기본선 (Issue #16)
+
+기준일: 2026-09-14
+근거: docs/tech-design.md §5, 문서01 공고, 문서02 §8, Plane GPMAP #16
+상태: 내부 보안 기본선 구현분. 발주자 승인 사실 아님.
+
+## 1. 환경 분리
+
+| 프로필 | 용도 | seed | 세션 Secure | 비밀정보 |
+|---|---|---|---|---|
+| (기본)/test | 단위·통합 테스트 | 테스트에서 명시 주입 | env 제어 | Testcontainers 자격증명 |
+| dev | 로컬 개발·검수 | `db/seed` 로드(가상 데이터만) | `SESSION_COOKIE_SECURE` 기본 false | 로컬 기본값 허용 |
+| prod | 운영 | 마이그레이션만 | true 강제 | env 필수, 기본값 없음 |
+
+- 활성화: `SPRING_PROFILES_ACTIVE=dev|prod`. staging은 prod 프로필 + 스테이징 env로 운영.
+- prod는 리버스 프록시 뒤 `server.forward-headers-strategy=framework`로 HTTPS 인식.
+
+## 2. 비밀정보·fail-fast
+
+- 비밀정보는 `.env`/환경변수로만 주입 — `server/.env.example`·`web/.env.example`만 버전 관리. `.env`는 `.gitignore` 처리됨.
+- prod 필수 env: `DATABASE_URL`, `DB_USER`, `DB_PASSWORD`, `PHOTO_DIR`. 미설정 시 플레이스홀더 해석 실패 또는 `ProdConfigValidator`가 기동 중단.
+- `ProdConfigValidator`(prod 전용) 검사 항목: datasource url/username/password·`app.photo-dir` 비어있지 않음, `server.servlet.session.cookie.secure=true`, `spring.flyway.clean-disabled=true`. 위반은 전부 모아 `IllegalStateException`으로 보고.
+- 저장소 내 서버 비밀정보 없음을 확인: dev seed의 `admin/admin-dev-only`는 bcrypt 해시 + dev 전용 주석, 운영 계정은 별도 발급·교체 대상.
+- 지도 키: `VITE_KAKAO_MAP_KEY`는 JS 키로 번들 노출 허용. 비밀정보가 아니며 **카카오 콘솔 허용 도메인 등록**으로 보호. REST/로컬 키는 서버 `.env` 전용, 클라이언트·저장소 포함 금지.
+
+## 3. 요청 제한 (bounded)
+
+| 대상 | 규칙 | 키 |
+|---|---|---|
+| `POST /api/admin/auth/login` | 분당 30회 시도(`LOGIN_ATTEMPT_RATE_LIMIT`) + 실패 5회 → 5분 잠금(429) | username+IP |
+| `/api/admin/**` 쓰기(POST/PUT/DELETE/PATCH) | 분당 60회(`ADMIN_WRITE_RATE_LIMIT`), 초과 429 | 인증 시 username, 아니면 IP |
+| `POST /api/reports` | IP당 시간당 10건, 초과 429 | IP |
+
+- 공용 `RateLimiter`: 슬라이딩 윈도우, 키 상한 10,000 — 만료 엔트리 우선 정리 후 초과 시 초기화(메모리 bounded). 로그인 실패 카운터도 동일 상한 적용.
+- 관리자 응답에는 `Cache-Control: no-store` 부여.
+
+## 4. 보안 헤더·세션·CSRF
+
+- 세션 쿠키: HttpOnly + SameSite=Strict + prod Secure.
+- CSRF: `CookieCsrfTokenRepository`(XSRF-TOKEN/X-XSRF-TOKEN). `/api/reports`만 면제 — 나머지 쓰기는 토큰 없으면 403.
+- 응답 헤더: `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'; base-uri 'none'`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy: camera=(), microphone=(), geolocation=(self)`, HTTPS 요청 시 `Strict-Transport-Security: max-age=31536000; includeSubDomains`.
+- 에러 응답에 내부 메시지·스택트레이스 미포함(`server.error.include-*=never`).
+- 인증·권한: `/api/admin/**` 세션 인증, 승인·공개·정지·신고처리·감사조회는 ROLE_ADMIN, 그 외 경로 deny-all.
+
+## 5. 업로드 안전성
+
+- 매직 바이트(jpg/png/webp) → **실제 디코딩 검증**: jpeg/png는 ImageIO 디코딩 성공 필수, webp는 JDK 미지원이라 RIFF 청크(VP8X/VP8/VP8L)에서 차원 파싱(fail-closed).
+- 차원 상한: 변당 ≤10,000px, 총 ≤5,000만px — 디코딩 폭탄 차단.
+- 선언 Content-Type이 `image/*`인데 감지 mime과 다르면 400.
+- 기존 유지: 장당 ≤10MB(multipart 상한과 이중), 샵당 ≤10장, 저장 키는 서버 생성 UUID(확장자는 감지 mime 기준), DB 실패 시 고아 파일 삭제, 공개 서빙은 PUBLISHED+visible 지역 연결분만.
+
+## 6. 감사·운영 로그 민감정보
+
+- `AuditLogger`가 summary 직렬화 전 정화: `password|secret|token|credential|apikey` 키는 `***`, 전화번호 패턴은 `NNN-****-NNNN`로 부분 마스킹(중첩 맵·리스트 재귀).
+- 운영 로그는 SLF4J로 인증 성공/실패·잠금·레이트리밋·업로드 거부만 기록 — 비밀번호·토큰·파일 내용 로깅 금지. 사용자 GPS 좌표는 수집 자체 없음(EX-09).
+- 로그 레벨: prod `root=warn, com.healingmap=info`, dev `debug`.
+
+## 7. 경고·상태 확인 절차
+
+1. **기동 실패**: 로그에서 `prod config invalid:` 메시지 확인 → 누락 env 보완 후 재기동.
+2. **상태 확인(헬스)**: `GET /api/regions` 200 + `GET /api/shops` 200으로 API·DB 연동 확인. 별도 actuator 미도입(의존성 추가 없음).
+3. **경고 로그 감시**: `admin login failed`/`locked`·`rate limit exceeded`·`rejected upload` WARN 반복 시 비정상 접근으로 간주 — IP·계정 확인.
+4. **감사 이력 확인**: `GET /api/admin/audit-logs`에서 비인가 상태 변경·대량 삭제 흔적 점검(주 1회 또는 경고 발생 시).
+5. **레이트리밋 동작 확인**: 로그인 5회 실패 → 429·5분 잠금, 쓰기 분당 한도 초과 → 429. 배포 후 수동 1회 확인.
+
+## 검증
+
+- `SecurityBaselineTest` 8개: 보안 헤더, CSRF 없는 쓰기 403, 로그인 5회 실패→429 잠금, 감사 전화번호 마스킹, 디코딩 불가 jpeg 400, 실 인코딩 png 200, Content-Type 불일치 400, webp 허용/초대형 차원 400.
+- `AdminWriteRateLimitTest` 2개: 관리자 쓰기 분당 한도 429·읽기 무영향, 로그인 분당 시도 한도.
+- `ProdConfigValidatorTest` 7개: prod 필수값·secure·clean-disabled·photo-dir 누락/위반 시 fail-fast.
+- 서버 전체 60/60 green (Testcontainers PostgreSQL 16).
