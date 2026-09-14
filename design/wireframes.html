@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>힐링맵(가칭) — 와이어프레임 원본 v0.1</title>
+<style>
+  :root{
+    --primary:#3B7C5F; --primary-press:#2F6349; --bg:#FAFAF7; --surface:#fff;
+    --text:#1F2937; --sub:#6B7280; --danger:#DC4446; --warn:#D97706; --success:#15803D;
+    --line:#E5E7EB; --radius:12px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Pretendard,-apple-system,sans-serif}
+  body{background:#EEF0EC;color:var(--text);padding:32px 16px}
+  h1{font-size:22px;margin-bottom:4px}
+  .meta{color:var(--sub);font-size:13px;margin-bottom:32px}
+  .grid{display:flex;flex-wrap:wrap;gap:32px}
+  .frame{width:375px;background:var(--bg);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.08)}
+  .frame.wide{width:760px}
+  .ftitle{font-size:12px;font-weight:700;color:var(--sub);padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);letter-spacing:.4px;text-transform:uppercase}
+  .scr{padding:12px;min-height:560px;display:flex;flex-direction:column;gap:10px}
+  .bar{height:36px;border:1px solid var(--line);border-radius:8px;background:#fff;display:flex;align-items:center;padding:0 10px;font-size:13px;color:var(--sub)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:16px;padding:5px 12px;font-size:12px}
+  .chip.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .map{height:180px;border-radius:var(--radius);background:repeating-linear-gradient(45deg,#E3E9E4,#E3E9E4 12px,#EDF2EE 12px,#EDF2EE 24px);position:relative;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:12px}
+  .pin{position:absolute;width:14px;height:14px;border-radius:50% 50% 50% 0;background:var(--primary);transform:rotate(-45deg)}
+  .pin.sel{background:var(--danger);width:18px;height:18px}
+  .count{font-size:12px;color:var(--sub)}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:10px;display:flex;gap:10px;align-items:center}
+  .thumb{width:64px;height:64px;border-radius:8px;background:#DDE5DF;flex:none;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--sub)}
+  .card .info{flex:1;font-size:13px}
+  .card .info b{display:block;font-size:14px}
+  .card .info span{color:var(--sub);font-size:12px}
+  .tel{flex:none;width:40px;height:40px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px}
+  .btn{background:var(--primary);color:#fff;border-radius:8px;padding:12px;text-align:center;font-size:14px;font-weight:600}
+  .btn.ghost{background:#fff;color:var(--text);border:1px solid var(--line)}
+  .btn.danger{background:var(--danger)}
+  .cta{position:sticky;bottom:0;margin-top:auto}
+  .hero{height:160px;border-radius:var(--radius);background:#DDE5DF;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:12px}
+  .row{display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .badge{font-size:11px;border-radius:10px;padding:2px 8px;color:#fff}
+  .b-draft{background:#9CA3AF}.b-pend{background:var(--warn)}.b-appr{background:#2563EB}.b-pub{background:var(--success)}.b-sus{background:var(--danger)}.b-arc{background:#374151}
+  .note{font-size:12px;color:var(--sub);line-height:1.6;background:#FFF8E7;border:1px solid #F3E3A8;border-radius:8px;padding:10px}
+  .err{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--sub);font-size:13px;text-align:center}
+  .input{height:40px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 10px;font-size:13px;color:var(--sub);display:flex;align-items:center}
+  table{width:100%;border-collapse:collapse;font-size:12px;background:#fff}
+  th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+  th{background:#F3F4F6}
+  .tabs{display:flex;gap:4px;font-size:12px}
+  .tabs div{padding:6px 10px;border:1px solid var(--line);border-radius:8px 8px 0 0;background:#F3F4F6}
+  .tabs .on{background:#fff;font-weight:700}
+  label{font-size:12px;color:var(--sub);display:block;margin:8px 0 4px}
+  .caption{font-size:11px;color:var(--sub);text-align:center;margin-top:6px}
+</style>
+</head>
+<body>
+<h1>힐링맵(가칭) — 와이어프레임 원본 v0.1</h1>
+<p class="meta">2026-09-14 · 근거: docs/screen-design.md · 브랜드명 가칭(지역명 미포함 규칙) · 모바일 375px 기준</p>
+
+<h2 style="margin:24px 0 12px">사용자 웹</h2>
+<div class="grid">
+
+  <div class="frame"><div class="ftitle">SCR-U-01 홈 — 지도+목록</div><div class="scr">
+    <div class="bar">시·구 선택: 고양시 일산동구 ▾</div>
+    <div class="chips"><span class="chip on">전체</span><span class="chip">마두동</span><span class="chip">백석동</span><span class="chip">식사동</span><span class="chip">+</span></div>
+    <div class="map">카카오맵 영역<div class="pin" style="top:30%;left:35%"></div><div class="pin sel" style="top:55%;left:60%"></div><div class="pin" style="top:70%;left:25%"></div><div style="position:absolute;right:10px;bottom:10px;width:36px;height:36px;border-radius:50%;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center">⊕</div><div style="position:absolute;left:10px;top:10px;background:#fff;border:1px solid var(--line);border-radius:8px;font-size:11px;padding:4px 8px">이 지역 재검색 ⟳</div></div>
+    <div class="count">검색 결과 12곳</div>
+    <div class="card"><div class="thumb">사진</div><div class="info"><b>○○테라피</b><span>마두동 · 영업중 ~23:00</span></div><div class="tel">☎</div></div>
+    <div class="card"><div class="thumb">사진</div><div class="info"><b>△△스웨디시</b><span>백석동 · 영업시간 11:00~22:00</span></div><div class="tel">☎</div></div>
+    <div class="card"><div class="thumb">사진</div><div class="info"><b>□□아로마</b><span>식사동 · 휴무(월)</span></div><div class="tel">☎</div></div>
+  </div><div class="caption">마커·목록 선택 동기화 / 동 필터 동일 갱신 / 결과 수</div></div>
+
+  <div class="frame"><div class="ftitle">SCR-U-02 샵 상세</div><div class="scr">
+    <div class="hero">사진 갤러리 (좌우 스와이프 · 순서 반영)</div>
+    <div><b style="font-size:18px">○○테라피</b><div style="color:var(--sub);font-size:13px">고양시 일산동구 마두동 ○○로 12, 3층</div></div>
+    <div>
+      <div class="row"><span>월~금</span><span>11:00 ~ 23:00</span></div>
+      <div class="row"><span>토·일</span><span>12:00 ~ 22:00</span></div>
+      <div class="row"><span>휴무</span><span>공휴일</span></div>
+    </div>
+    <div class="note">소개문구 영역 — 관리자 등록·검토 콘텐츠</div>
+    <div class="map" style="height:120px">미니 지도 위치<div class="pin" style="top:45%;left:50%"></div></div>
+    <div class="cta"><div class="btn">☎ 전화하기</div></div>
+    <div style="text-align:center;font-size:11px;color:var(--sub)">신고하기 ⚑</div>
+  </div><div class="caption">전화 버튼 = tel: 링크 / PUBLISHED 외 비노출 / 하단 신고 진입</div></div>
+
+  <div class="frame"><div class="ftitle">SCR-U-02b 신고 접수 (모달)</div><div class="scr" style="justify-content:center">
+    <b>이 샵을 신고하시겠어요?</b>
+    <div class="chips" style="margin-top:8px"><span class="chip">허위 정보</span><span class="chip">부적절 사진</span><span class="chip">폐업</span><span class="chip">기타</span></div>
+    <label>상세 내용 (선택)</label><div class="input" style="height:56px">내용 입력…</div>
+    <div style="display:flex;gap:8px;margin-top:12px"><div class="btn ghost" style="flex:1">취소</div><div class="btn" style="flex:1">신고 접수</div></div>
+    <div class="note">비회원 접수 가능 · 접수 즉시 관리자 검토 대기열 등록</div>
+  </div><div class="caption">REQ-A-09 연계 사용자 UI</div></div>
+
+  <div class="frame"><div class="ftitle">SCR-U-08 비공개 샵 직접 접근</div><div class="scr"><div class="err"><div style="font-size:40px">🚫</div><b>찾을 수 없는 페이지예요</b><span>숨겨졌거나 삭제된 샵입니다</span><div class="btn ghost" style="width:60%">홈으로</div></div></div><div class="caption">PUBLISHED 외 상태 — 정보 비노출(REQ-U-08)</div></div>
+
+  <div class="frame"><div class="ftitle">SCR-U-07 PWA 설치 안내</div><div class="scr">
+    <div class="note">📲 홈 화면에 추가하면 앱처럼 실행돼요</div>
+    <div class="hero" style="height:120px">manifest 아이콘 192/512 · standalone</div>
+    <div class="row"><span>안드로이드</span><span>설치 배너 자동 표시</span></div>
+    <div class="row"><span>iOS Safari</span><span>공유 → 홈 화면에 추가 안내</span></div>
+    <div class="btn ghost" style="width:60%;margin:0 auto">나중에</div>
+  </div><div class="caption">REQ-U-07 · 앱 이름에 지역명 없음</div></div>
+
+  <div class="frame"><div class="ftitle">SCR-U-03 빈 결과</div><div class="scr">
+    <div class="bar">시·구 선택: 파주시 ▾</div>
+    <div class="chips"><span class="chip">전체</span><span class="chip on">금촌동</span></div>
+    <div class="err"><div style="font-size:40px">🗺️</div><b>선택한 동에 등록된 샵이 없어요</b><span>다른 동을 선택하거나 전체로 보기를 눌러주세요</span><div class="btn ghost" style="width:60%">전체로 보기</div></div>
+  </div></div>
+
+  <div class="frame"><div class="ftitle">SCR-U-05 지도 로딩 실패</div><div class="scr">
+    <div class="bar">시·구 선택: 고양시 일산동구 ▾</div>
+    <div class="map" style="background:#FBECEC;color:var(--danger)">지도를 불러오지 못했어요 · 재시도 ⟳</div>
+    <div class="count">목록은 정상 표시 (검색 결과 12곳)</div>
+    <div class="card"><div class="thumb">사진</div><div class="info"><b>○○테라피</b><span>마두동 · 영업중</span></div><div class="tel">☎</div></div>
+    <div class="card"><div class="thumb">사진</div><div class="info"><b>△△스웨디시</b><span>백석동</span></div><div class="tel">☎</div></div>
+  </div><div class="caption">지도 실패 시에도 목록 탐색 가능</div></div>
+
+</div>
+
+<h2 style="margin:32px 0 12px">관리자 웹</h2>
+<div class="grid">
+
+  <div class="frame"><div class="ftitle">SCR-A-01 관리자 로그인</div><div class="scr" style="justify-content:center">
+    <b style="text-align:center;font-size:16px">관리자 로그인</b>
+    <label>아이디</label><div class="input">admin</div>
+    <label>비밀번호</label><div class="input">••••••••</div>
+    <div class="btn" style="margin-top:16px">로그인</div>
+    <div class="note">로그인 실패 시 횟수 제한 · 세션 쿠키 HttpOnly/Secure/SameSite</div>
+  </div></div>
+
+  <div class="frame wide"><div class="ftitle">SCR-A-02 샵 목록·검색·상태 필터</div><div class="scr">
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px"><span>관리자</span><span class="chip">김관리 ▾ (로그아웃)</span></div>
+    <div class="bar">검색: 상호/주소 … 🔍</div>
+    <div class="chips"><span class="chip on">전체</span><span class="chip">작성중</span><span class="chip">검토대기</span><span class="chip">승인</span><span class="chip">공개</span><span class="chip">정지</span><span class="chip">보관</span></div>
+    <table><tr><th></th><th>상호</th><th>동</th><th>상태</th><th>수정일</th><th>작업</th></tr>
+      <tr><td>🖼</td><td>○○테라피</td><td>마두동</td><td><span class="badge b-pub">공개</span></td><td>09-12</td><td>수정 · 정지</td></tr>
+      <tr><td>🖼</td><td>△△스웨디시</td><td>백석동</td><td><span class="badge b-pend">검토대기</span></td><td>09-13</td><td>수정 · 승인</td></tr>
+      <tr><td>🖼</td><td>□□아로마</td><td>식사동</td><td><span class="badge b-draft">작성중</span></td><td>09-14</td><td>수정</td></tr>
+      <tr><td>🖼</td><td>××샵</td><td>금촌동</td><td><span class="badge b-sus">정지</span></td><td>09-10</td><td>수정 · 재개</td></tr></table>
+    <div class="btn" style="width:160px">+ 샵 등록</div>
+  </div></div>
+
+  <div class="frame wide"><div class="ftitle">SCR-A-03 샵 등록·수정 폼</div><div class="scr">
+    <div class="tabs"><div class="on">기본 정보</div><div>위치</div><div>사진</div><div>영업시간</div><div>상태</div></div>
+    <label>상호 *</label><div class="input">○○테라피</div>
+    <label>전화번호 *</label><div class="input">031-000-0000</div>
+    <label>주소 *</label><div class="input">고양시 일산동구 마두동 ○○로 12 · [좌표 확인]</div>
+    <label>소개</label><div class="input" style="height:64px">소개문구… (금지 표현 탐지 참고: 문제 없음)</div>
+    <div style="display:flex;gap:8px;margin-top:12px"><div class="btn">저장</div><div class="btn ghost">검토 요청</div><div class="btn ghost" style="color:var(--success);border-color:var(--success)">승인·공개</div><div class="btn danger">정지</div></div>
+    <div class="note">상태 액션은 권한 있는 관리자만 노출 · 모든 변경 audit_logs 기록</div>
+  </div></div>
+
+  <div class="frame"><div class="ftitle">SCR-A-03a 위치 탭 (지오코딩·핀 보정)</div><div class="scr">
+    <div class="tabs"><div>기본 정보</div><div class="on">위치</div><div>사진</div><div>영업시간</div><div>상태</div></div>
+    <label>주소 *</label><div class="input">고양시 일산동구 마두동 ○○로 12 · [좌표 확인]</div>
+    <div class="map" style="height:200px">지도 — 핀 드래그 보정<div class="pin sel" style="top:45%;left:50%"></div></div>
+    <div class="row"><span>위도·경도</span><span>37.65…, 126.77…</span></div>
+    <div class="note">주소 변경 → 지오코딩 → 핀 자동 이동. 핀 드래그로 미세 보정. 저장 시 마커·상세 주소 동시 반영</div>
+  </div><div class="caption">REQ-A-06</div></div>
+
+  <div class="frame"><div class="ftitle">SCR-A-03b 사진 탭</div><div class="scr">
+    <div class="tabs"><div>기본 정보</div><div>위치</div><div class="on">사진</div><div>영업시간</div><div>상태</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <div class="thumb" style="width:96px;height:96px;border:2px solid var(--primary)">대표 ★</div>
+      <div class="thumb" style="width:96px;height:96px">2</div>
+      <div class="thumb" style="width:96px;height:96px">3</div>
+      <div class="thumb" style="width:96px;height:96px;border:1px dashed var(--sub)">+ 업로드</div>
+    </div>
+    <div class="note">드래그로 순서 변경 · 대표 지정 · 삭제. 서버에서 형식·크기·개수 검증</div>
+  </div></div>
+
+  <div class="frame"><div class="ftitle">SCR-A-03c 영업시간 탭</div><div class="scr">
+    <div class="tabs"><div>기본 정보</div><div>위치</div><div>사진</div><div class="on">영업시간</div><div>상태</div></div>
+    <div class="row"><span>월</span><span>11:00 ~ 23:00 · [휴무]</span></div>
+    <div class="row"><span>화</span><span>11:00 ~ 23:00 · [휴무]</span></div>
+    <div class="row"><span>수</span><span>휴무 ✓</span></div>
+    <div class="row"><span>목~일</span><span>…</span></div>
+    <label>비고</label><div class="input">공휴일 휴무</div>
+  </div></div>
+
+  <div class="frame wide"><div class="ftitle">SCR-A-04 지역 관리</div><div class="scr">
+    <table><tr><th>지역</th><th>노출</th><th>순서</th></tr>
+      <tr><td>고양시 ▸ 일산동구 ▸ 마두동</td><td>✅</td><td>≡ 1</td></tr>
+      <tr><td>고양시 ▸ 일산동구 ▸ 백석동</td><td>✅</td><td>≡ 2</td></tr>
+      <tr><td>고양시 ▸ 덕양구 ▸ 행신동</td><td>⬜</td><td>≡ 3</td></tr>
+      <tr><td>파주시 ▸ 금촌동</td><td>✅</td><td>≡ 4</td></tr></table>
+    <div class="note">노출 토글 + 드래그 정렬. 비노출 지역 샵은 사용자 필터·지도에서 제외</div>
+  </div><div class="caption">REQ-A-04</div></div>
+
+  <div class="frame wide"><div class="ftitle">SCR-A-06 변경 이력 (감사 로그)</div><div class="scr">
+    <table><tr><th>시각</th><th>관리자</th><th>대상</th><th>동작</th><th>변경 요약</th></tr>
+      <tr><td>09-14 11:02</td><td>김관리</td><td>○○테라피</td><td>수정</td><td>영업시간 변경</td></tr>
+      <tr><td>09-14 10:47</td><td>김관리</td><td>△△스웨디시</td><td>승인</td><td>PENDING→APPROVED</td></tr>
+      <tr><td>09-13 16:20</td><td>이관리</td><td>××샵</td><td>정지</td><td>신고 처리 연계</td></tr></table>
+    <div class="note">읽기 전용 · 관리 화면에서 삭제 불가 (REQ-A-07)</div>
+  </div></div>
+
+  <div class="frame wide"><div class="ftitle">SCR-A-05 신고 처리</div><div class="scr">
+    <table><tr><th>대상 샵</th><th>사유</th><th>접수</th><th>상태</th><th>처리</th></tr>
+      <tr><td>××샵</td><td>허위 정보</td><td>09-13 14:02</td><td>접수</td><td>[임시 숨김] [기각] [조치완료]</td></tr>
+      <tr><td>◇◇샵</td><td>부적절 사진</td><td>09-12 09:31</td><td>처리완료(김관리)</td><td>—</td></tr></table>
+    <div class="note">처리 상태·처리자 기록 보존</div>
+  </div></div>
+
+</div>
+
+<h2 style="margin:32px 0 12px">공통 상태</h2>
+<div class="grid">
+  <div class="frame"><div class="ftitle">SCR-U-06 네트워크 오류</div><div class="scr"><div class="err"><div style="font-size:40px">📡</div><b>연결할 수 없어요</b><span>네트워크 상태를 확인하고 다시 시도해주세요</span><div class="btn" style="width:60%">다시 시도</div></div></div></div>
+  <div class="frame"><div class="ftitle">SCR-U-04 위치 권한 거부</div><div class="scr">
+    <div class="note">📍 위치 권한이 꺼져 있어요. 동을 직접 선택해 주세요. (기본: 고양시 전체)</div>
+    <div class="bar">시·구 선택: 고양시 전체 ▾</div>
+    <div class="chips"><span class="chip on">전체</span><span class="chip">마두동</span><span class="chip">백석동</span></div>
+    <div class="map">지도<div class="pin" style="top:40%;left:45%"></div></div>
+  </div></div>
+</div>
+
+</body>
+</html>
