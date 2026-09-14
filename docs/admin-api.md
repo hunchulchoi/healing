@@ -44,7 +44,39 @@
 
 ## 잔여 (후속 이슈)
 
-- #7: 신고 처리·감사 이력 조회 API, reports 흐름
-- #9: 공개 조회 API (현재 denyAll)
+- #8: 신고 접수·임시 숨김·콘텐츠 검토
+- #9: 공개 조회 API 동 필터·동일 노출 규칙 상세
 - #16: 쓰기 API 전체 rate limit, 운영 로그 마스킹
 - 이미지 실제 디코딩 검증은 magic bytes 수준 — 심화 검증 필요 시 후속
+
+---
+
+# Issue #7 추가분 — 공개 노출 통제·감사 이력
+
+## 공개 API (PUBLISHED만)
+
+| Method | Path | 설명 |
+|---|---|---|
+| GET | /api/regions | is_visible 지역 계층 |
+| GET | /api/shops?dong={code} | PUBLISHED + visible dong만 |
+| GET | /api/shops/{id} | PUBLISHED 아니면 404 (직접 URL 차단) |
+
+- 공개 경로는 인증 불필요, 그 외 경로 deny-by-default
+- 상세 응답: 사진(스토리지 키·대표·alt), 영업시간 포함. 승인자·내부 상태·버전 등 관리 필드 미노출
+
+## 승인·공개·정지 (Issue #7 완료 기준 대응)
+
+- 상태 전이: `POST /api/admin/shops/{id}/status`, ROLE_ADMIN만
+- APPROVED/PUBLISHED 전이 시 approved_by·approved_at 자동 기록 (DB 트리거도 강제)
+- SUSPENDED→PUBLISHED 직접 재공개 차단 (재승인 경유 필수)
+- 미승인·정지 샵: 공개 목록·상세에서 404/미노출 — 테스트로 증빙
+- 감사 조회: `GET /api/admin/audit-logs?targetType=&targetId=&limit=`
+- 감사 내용: 수정 시 변경 필드 from/to diff, 생성 시 입력값, 전이 시 from/to 상태
+- audit_logs 테이블은 UPDATE/DELETE/TRUNCATE 차단 → 일반 관리 UI 임의 삭제 불가
+
+## 테스트 추가 (Issue #7)
+
+`PublicApiTest` 3개: PUBLISHED만 목록, 비공개 상세 404, 공개 경로 무인증
+`AuditAndStatusTest` 3개: 감사 조회, 전이+승인자 기록+재공개 차단+정지 후 404, OPERATOR 상태변경 403
+
+누계 28/28 green.

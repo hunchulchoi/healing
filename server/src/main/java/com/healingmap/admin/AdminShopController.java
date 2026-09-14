@@ -131,7 +131,9 @@ public class AdminShopController {
                     "VALUES (?,?,?,?,?,?,?,?,(SELECT id FROM admin_users WHERE username=?)) RETURNING id",
                     Long.class, req.regionId(), req.name(), req.intro(), req.address(),
                     req.roadAddress(), req.lat(), req.lng(), req.phone(), auth.getName());
-            audit.log(auth.getName(), "shop", id, "CREATE", Map.of("name", req.name()));
+            audit.log(auth.getName(), "shop", id, "CREATE", Map.of(
+                    "name", req.name(), "regionId", req.regionId(), "address", req.address(),
+                    "phone", req.phone()));
             return Map.of("id", id, "status", "DRAFT");
         } catch (DataAccessException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "shop create rejected: region/constraint");
@@ -144,6 +146,8 @@ public class AdminShopController {
                                           @Valid @RequestBody ShopUpdateRequest req,
                                           Authentication auth) {
         String status = shopStatus(id);
+        Map<String, Object> before = jdbc.queryForMap(
+                "SELECT name, intro, address, road_address, lat, lng, phone FROM shops WHERE id=?", id);
         int n;
         try {
             n = jdbc.update(
@@ -162,8 +166,27 @@ public class AdminShopController {
         if ("PUBLISHED".equals(status)) {
             jdbc.update("UPDATE shops SET status='PENDING' WHERE id=?", id);
         }
-        audit.log(auth.getName(), "shop", id, "UPDATE",
-                Map.of("name", req.name(), "repending", "PUBLISHED".equals(status)));
+        Map<String, Object> changed = new LinkedHashMap<>();
+        changed.put("name", req.name());
+        changed.put("intro", req.intro());
+        changed.put("address", req.address());
+        changed.put("roadAddress", req.roadAddress());
+        changed.put("lat", req.lat());
+        changed.put("lng", req.lng());
+        changed.put("phone", req.phone());
+        Map<String, Object> diff = new LinkedHashMap<>();
+        Map<String, String> keys = Map.of("name","name","intro","intro","address","address",
+                "roadAddress","road_address","lat","lat","lng","lng","phone","phone");
+        keys.forEach((k, col) -> {
+            Object nv = changed.get(k);
+            if (!Objects.equals(before.get(col), nv)) {
+                diff.put(k, Map.of("from", String.valueOf(before.get(col)), "to", String.valueOf(nv)));
+            }
+        });
+        Map<String, Object> summary = new LinkedHashMap<>();
+        summary.put("changed", diff);
+        summary.put("repending", "PUBLISHED".equals(status));
+        audit.log(auth.getName(), "shop", id, "UPDATE", summary);
         return Map.of("id", id, "name", req.name());
     }
 
@@ -321,6 +344,30 @@ public class AdminShopController {
         rependIfPublished(shopId);
         audit.log(auth.getName(), "shop", shopId, "PHOTO_DELETE", Map.of("photo", photoId));
         return ResponseEntity.ok(Map.of("ok", true));
+    }
+
+    // ---------- audit logs ----------
+
+    @GetMapping("/audit-logs")
+    public List<Map<String, Object>> auditLogs(@RequestParam(required = false) String targetType,
+                                               @RequestParam(required = false) Long targetId,
+                                               @RequestParam(defaultValue = "100") int limit) {
+        StringBuilder sql = new StringBuilder(
+                "SELECT a.id, a.action, a.summary, a.created_at, a.target_type, a.target_id, " +
+                "u.display_name AS admin, u.username FROM audit_logs a " +
+                "LEFT JOIN admin_users u ON a.admin_user_id=u.id WHERE 1=1");
+        List<Object> args = new ArrayList<>();
+        if (targetType != null && !targetType.isBlank()) {
+            sql.append(" AND a.target_type=?");
+            args.add(targetType);
+        }
+        if (targetId != null) {
+            sql.append(" AND a.target_id=?");
+            args.add(targetId);
+        }
+        sql.append(" ORDER BY a.id DESC LIMIT ?");
+        args.add(Math.min(limit, 500));
+        return jdbc.queryForList(sql.toString(), args.toArray());
     }
 
     // ---------- helpers ----------
