@@ -14,3 +14,8 @@ const router = createRouter({
 });
 
 createApp(App).use(createPinia()).use(router).mount('#app');
+
+// PWA 설치 조건 — 최소 SW 등록(캐시·업데이트·관리자 제외는 Issue #14)
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}

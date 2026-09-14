@@ -2,6 +2,7 @@
 import { onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import DongFilter from '../components/DongFilter.vue';
+import InstallHint from '../components/InstallHint.vue';
 import MapView from '../components/MapView.vue';
 import ShopList from '../components/ShopList.vue';
 import { useShopsStore } from '../stores/shops';
@@ -53,6 +54,7 @@ function retryAll() {
 
 <template>
   <div class="home">
+    <InstallHint />
     <DongFilter />
     <div v-if="geoDenied" class="geo-banner" role="alert">
       위치 권한이 거부되었습니다. 위의 동 버튼으로 지역을 직접 선택하세요.

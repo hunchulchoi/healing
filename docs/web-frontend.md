@@ -50,3 +50,13 @@
 - 필터 복원: `?dong=` 쿼리 양방향 동기화 — 뒤로가기·새로고침·공유 복원. 상세「목록으로」도 쿼리 보존. URL에 GPS·개인정보 미포함
 - 가상 데모: `DemoBanner` 전역(App.vue) + title/og 메타 "(가상 데모)" 명시, `robots noindex`
 - `og:image` 미설정 — 절대 URL 필요, 도메인 미확정 → Issue #19(배포)에서 처리
+
+## PWA (Issue #13)
+
+- `public/manifest.webmanifest`: name "마사지샵 지도"(지역명 없음)·short "샵지도"·start_url `/`·scope `/`·display standalone·theme `#3B7C5F`
+- 아이콘: `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (public/, 프로그램 생성 placeholder — 실제 로고는 발주자 확정 후 교체)
+- `index.html`: manifest·apple-touch-icon·apple-mobile-web-app-capable·theme-color
+- `sw.js` 최소 서비스 워커 등록(main.ts) — Android 설치 조건. 캐시 전략·관리자 제외는 Issue #14
+- `InstallHint.vue`: iOS(수동 안내: 공유→홈 화면에 추가)·iPadOS(Macintosh+maxTouchPoints)·Android(beforeinstallprompt→prompt, 취소 시 배너 유지)·standalone 감지·dismiss localStorage
+- 관리자 제외: 관리자 웹은 별도 엔트리/호스트로 분리 예정 — manifest 링크는 사용자 번들에만 (Issue #14·16에서 확정)
+- HTTPS는 배포(#19) 범위 — 로컬 dev는 localhost 허용, 실기기 검수는 HTTPS 배포 후
