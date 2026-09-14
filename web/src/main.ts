@@ -15,7 +15,21 @@ const router = createRouter({
 
 createApp(App).use(createPinia()).use(router).mount('#app');
 
-// PWA 설치 조건 — 최소 SW 등록(캐시·업데이트·관리자 제외는 Issue #14)
+// PWA — 정적 자산만 캐시하는 SW 등록 + 새 버전 감지(새 배포 갱신 안내)
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js').catch(() => {});
+  navigator.serviceWorker.register('/sw.js').then((reg) => {
+    const notify = () => window.dispatchEvent(new Event('sw-update'));
+    if (reg.waiting) notify(); // 이미 대기 중인 새 SW
+    reg.addEventListener('updatefound', () => {
+      const sw = reg.installing;
+      sw?.addEventListener('statechange', () => {
+        if (sw.state === 'installed' && navigator.serviceWorker.controller) notify();
+      });
+    });
+    // SPA는 전체 탐색이 드물어 주기적·재진입 시 갱신 확인
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') reg.update().catch(() => {});
+    });
+    setInterval(() => reg.update().catch(() => {}), 60 * 60 * 1000);
+  }).catch(() => {});
 }

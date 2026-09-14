@@ -60,3 +60,13 @@
 - `InstallHint.vue`: iOS(수동 안내: 공유→홈 화면에 추가)·iPadOS(Macintosh+maxTouchPoints)·Android(beforeinstallprompt→prompt, 취소 시 배너 유지)·standalone 감지·dismiss localStorage
 - 관리자 제외: 관리자 웹은 별도 엔트리/호스트로 분리 예정 — manifest 링크는 사용자 번들에만 (Issue #14·16에서 확정)
 - HTTPS는 배포(#19) 범위 — 로컬 dev는 localhost 허용, 실기기 검수는 HTTPS 배포 후
+
+## 서비스 워커 캐시 (Issue #14)
+
+- `public/sw.js` v2: `healingmap-static-v{N}` 버전 캐시, activate 시 `healingmap-*` 구버전만 삭제
+- 캐시 허용: `/assets/**`(해시 정적), `icon-*.png`, `manifest.webmanifest` — cache-first + `res.ok` 게이트 + `waitUntil`
+- 내비게이션: network-first → 오프라인 시 캐시 `/` (res.ok만 저장). `/admin`·`/api` 내비게이션은 캐시 완전 제외
+- 캐시 금지: `/api/*`(샵·관리자), `/photos/*`, `/admin*`, 외부 origin(지도 타일) — 숨김 샵·변동 전화 재노출 방지
+- 갱신: `reg.waiting` 즉시 통지 + `updatefound`/`statechange` + `visibilitychange`·1시간 주기 `reg.update()` → `sw-update` 이벤트 → App.vue 토스트 "새 버전 — 새로고침"
+- 오프라인: `navigator.onLine`+online/offline 이벤트 → "오프라인 상태, 최신 아닐 수 있음" 배너 (오인 방지)
+- 테스트: sw.js 샌드박스 평가 8건(캐시 규칙·비OK 미저장·관리자 제외·버전 정리)
