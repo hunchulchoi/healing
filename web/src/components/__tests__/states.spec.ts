@@ -1,0 +1,162 @@
+import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { mount, flushPromises } from '@vue/test-utils';
+import { createPinia, setActivePinia } from 'pinia';
+import { createRouter, createMemoryHistory } from 'vue-router';
+import ShopList from '../ShopList.vue';
+import MapView from '../MapView.vue';
+import DemoBanner from '../DemoBanner.vue';
+import HomeView from '../../views/HomeView.vue';
+import { useShopsStore } from '../../stores/shops';
+import type { MapProvider } from '../../map/MapProvider';
+
+vi.mock('../../api', () => ({
+  fetchRegions: vi.fn(async () => [
+    { id: 1, code: '41', name: '경기', level: 'sido' },
+    { id: 2, code: '41281110', name: '마두동', level: 'dong', parent_id: 1 },
+  ]),
+  fetchShops: vi.fn(async () => []),
+}));
+
+function fakeProvider(overrides: Partial<MapProvider> = {}): MapProvider {
+  return {
+    mount: vi.fn(async () => {}),
+    setMarkers: vi.fn(),
+    focus: vi.fn(),
+    onMarkerSelect: vi.fn(),
+    destroy: vi.fn(),
+    ...overrides,
+  };
+}
+
+beforeEach(() => setActivePinia(createPinia()));
+
+describe('empty result (SCR-U-03)', () => {
+  it('shows empty notice + reset suggestion when filtered', async () => {
+    const store = useShopsStore();
+    store.dongCode = '41281110';
+    store.shops = [];
+    const w = mount(ShopList, { global: { stubs: { RouterLink: true } } });
+    expect(w.text()).toContain('공개된 샵이 없습니다');
+    expect(w.find('.reset-filter').exists()).toBe(true);
+  });
+
+  it('reset button clears dong filter', async () => {
+    const store = useShopsStore();
+    store.dongCode = '41281110';
+    const spy = vi.spyOn(store, 'setDong').mockResolvedValue(undefined);
+    const w = mount(ShopList, { global: { stubs: { RouterLink: true } } });
+    await w.find('.reset-filter').trigger('click');
+    expect(spy).toHaveBeenCalledWith(undefined);
+  });
+});
+
+describe('slow / error network', () => {
+  it('shows loading and slow-network notice', async () => {
+    const store = useShopsStore();
+    store.loading = true;
+    store.slow = true;
+    const w = mount(ShopList, { global: { stubs: { RouterLink: true } } });
+    expect(w.text()).toContain('불러오는 중');
+    expect(w.text()).toContain('느립니다');
+  });
+
+  it('shows error + retry in HomeView', async () => {
+    const store = useShopsStore();
+    const spy = vi.spyOn(store, 'loadShops').mockResolvedValue(undefined);
+    store.error = 'network';
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/', component: HomeView }],
+    });
+    router.push('/');
+    await router.isReady();
+    const w = mount(HomeView, { global: { plugins: [router], stubs: { MapView: true } } });
+    expect(w.text()).toContain('오류');
+    await w.find('.retry').trigger('click');
+    expect(spy).toHaveBeenCalled();
+  });
+});
+
+describe('map failure retry (SCR-U-05)', () => {
+  it('mounts when provider is injected asynchronously', async () => {
+    const provider = fakeProvider();
+    const w = mount(MapView, {
+      props: { provider: null },
+      global: { plugins: [createPinia()] },
+    });
+    await flushPromises();
+    expect(provider.mount).not.toHaveBeenCalled();
+    await w.setProps({ provider });
+    await flushPromises();
+    expect(provider.mount).toHaveBeenCalledTimes(1);
+  });
+
+  it('fallback shows retry and remounts provider', async () => {
+    const provider = fakeProvider({ mount: vi.fn(async () => { throw new Error('sdk'); }) });
+    const w = mount(MapView, {
+      props: { provider },
+      global: { plugins: [createPinia()] },
+    });
+    await flushPromises();
+    expect(w.text()).toContain('지도를 불러오지 못했습니다');
+    expect(w.find('.map-retry').exists()).toBe(true);
+    // 재시도 시 mount 재호출
+    (provider.mount as any).mockResolvedValueOnce(undefined);
+    await w.find('.map-retry').trigger('click');
+    await flushPromises();
+    expect(provider.mount).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('error suppresses empty state', () => {
+  it('does not show empty notice when store.error set', async () => {
+    const store = useShopsStore();
+    store.error = 'network';
+    store.shops = [];
+    const w = mount(ShopList, { global: { stubs: { RouterLink: true } } });
+    expect(w.text()).not.toContain('공개된 샵이 없습니다');
+  });
+});
+
+describe('geo permission denial (SCR-U-04)', () => {
+  it('shows guidance banner when geolocation fails', async () => {
+    const geo = {
+      getCurrentPosition: vi.fn((_ok: any, err: any) => err(new Error('denied'))),
+    };
+    vi.stubGlobal('navigator', { ...navigator, geolocation: geo });
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/', component: HomeView }],
+    });
+    router.push('/');
+    await router.isReady();
+    const w = mount(HomeView, { global: { plugins: [router], stubs: { MapView: true } } });
+    await flushPromises();
+    await w.find('.locate').trigger('click');
+    await flushPromises();
+    expect(w.text()).toContain('위치 권한이 거부되었습니다');
+    w.unmount();
+    vi.unstubAllGlobals();
+  });
+});
+
+describe('demo banner + filter restore', () => {
+  it('demo banner states virtual data', () => {
+    const w = mount(DemoBanner);
+    expect(w.text()).toContain('가상 데모');
+  });
+
+  it('restores dong filter from ?dong= query', async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/', component: HomeView }],
+    });
+    router.push('/?dong=41281110');
+    await router.isReady();
+    const w = mount(HomeView, { global: { plugins: [router], stubs: { MapView: true } } });
+    await flushPromises();
+    const store = useShopsStore();
+    expect(store.dongCode).toBe('41281110');
+    w.unmount();
+  });
+});

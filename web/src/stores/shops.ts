@@ -8,7 +8,9 @@ export const useShopsStore = defineStore('shops', {
     dongCode: undefined as string | undefined,
     selectedId: null as number | null,
     loading: false,
+    slow: false,
     error: null as string | null,
+    _reqSeq: 0,
   }),
   getters: {
     selected: (s) => s.shops.find((x) => x.id === s.selectedId) ?? null,
@@ -16,20 +18,32 @@ export const useShopsStore = defineStore('shops', {
   },
   actions: {
     async loadRegions() {
-      this.regions = await fetchRegions();
+      try {
+        this.regions = await fetchRegions();
+      } catch (e) {
+        this.error = e instanceof Error ? e.message : 'load failed';
+      }
     },
     async loadShops() {
       this.loading = true;
       this.error = null;
+      const reqId = ++this._reqSeq; // 빠른 필터 변경 시 늦게 도착한 응답 무시
+      const slowTimer = setTimeout(() => { this.slow = true; }, 3000); // 느린 네트워크 안내
       try {
-        this.shops = await fetchShops(this.dongCode);
+        const shops = await fetchShops(this.dongCode);
+        if (reqId !== this._reqSeq) return; // stale
+        this.shops = shops;
         if (this.selectedId != null && !this.shops.some((x) => x.id === this.selectedId)) {
           this.selectedId = null;
         }
       } catch (e) {
-        this.error = e instanceof Error ? e.message : 'load failed';
+        if (reqId === this._reqSeq) this.error = e instanceof Error ? e.message : 'load failed';
       } finally {
-        this.loading = false;
+        clearTimeout(slowTimer);
+        if (reqId === this._reqSeq) {
+          this.loading = false;
+          this.slow = false;
+        }
       }
     },
     async setDong(code?: string) {

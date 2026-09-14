@@ -2,10 +2,12 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { fetchShop, type ShopDetail } from '../api';
+import { useShopsStore } from '../stores/shops';
 import { KakaoMapProvider } from '../map/KakaoMapProvider';
 import type { MapProvider } from '../map/MapProvider';
 
 const route = useRoute();
+const store = useShopsStore();
 const shop = ref<ShopDetail | null>(null);
 const notFound = ref(false);
 const mapEl = ref<HTMLElement>();
@@ -113,7 +115,10 @@ onBeforeUnmount(() => miniMap?.destroy());
       </div>
 
       <div class="actions">
-        <RouterLink to="/" class="back">← 목록으로</RouterLink>
+        <RouterLink
+          :to="{ path: '/', query: store.dongCode ? { dong: store.dongCode } : {} }"
+          class="back"
+        >← 목록으로</RouterLink>
       </div>
     </template>
   </div>
