@@ -21,14 +21,61 @@ server:
         http-only: true
         same-site: strict
         secure: ${SESSION_COOKIE_SECURE:true}
+  error:
+    include-message: never
+    include-stacktrace: never
 
 app:
   photo-dir: ${PHOTO_DIR:uploads}
+  security:
+    admin-write-rate-limit: ${ADMIN_WRITE_RATE_LIMIT:60}
+    login-attempt-rate-limit: ${LOGIN_ATTEMPT_RATE_LIMIT:30}
+
+logging:
+  level:
+    root: info
+    com.healingmap: info
 
 ---
+# dev — 로컬 개발·검수. seed 로드, HTTP localhost라 Secure 쿠키 해제 가능
 spring:
   config:
     activate:
       on-profile: dev
   flyway:
     locations: classpath:db/migration,classpath:db/seed
+server:
+  servlet:
+    session:
+      cookie:
+        secure: ${SESSION_COOKIE_SECURE:false}
+logging:
+  level:
+    com.healingmap: debug
+
+---
+# prod — 운영. 비밀정보는 환경변수 필수(기본값 없음 → 미설정 시 기동 실패).
+# ProdConfigValidator가 추가로 secure 쿠키·clean-disabled·photo-dir를 fail-fast 검사한다.
+# staging은 prod 프로필 + 스테이징용 환경변수 값으로 운영한다.
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  flyway:
+    locations: classpath:db/migration
+server:
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        secure: true
+app:
+  photo-dir: ${PHOTO_DIR}
+logging:
+  level:
+    root: warn
+    com.healingmap: info

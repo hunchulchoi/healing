@@ -1,6 +1,7 @@
 package com.healingmap.report;
 
 import com.healingmap.admin.AuditLogger;
+import com.healingmap.security.RateLimiter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
@@ -13,9 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.time.Instant;
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 
 @RestController
 public class ReportController {
@@ -27,7 +26,8 @@ public class ReportController {
 
     private final JdbcTemplate jdbc;
     private final AuditLogger audit;
-    private final Map<String, Deque<Instant>> reportLog = new ConcurrentHashMap<>();
+    // IP당 시간당 제한 — 키 수 상한이 있는 공용 리미터로 메모리 bounded
+    private final RateLimiter reportLimiter = new RateLimiter(MAX_REPORTS_PER_HOUR, 3_600_000);
 
     public ReportController(JdbcTemplate jdbc, AuditLogger audit) {
         this.jdbc = jdbc;
@@ -45,14 +45,7 @@ public class ReportController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid reason");
         }
         String ip = request.getRemoteAddr();
-        reportLog.compute(ip, (k, dq) -> {
-            Deque<Instant> q = dq == null ? new ArrayDeque<>() : dq;
-            Instant cutoff = Instant.now().minusSeconds(3600);
-            while (!q.isEmpty() && q.peekFirst().isBefore(cutoff)) q.pollFirst();
-            q.addLast(Instant.now());
-            return q;
-        });
-        if (reportLog.get(ip).size() > MAX_REPORTS_PER_HOUR) {
+        if (!reportLimiter.tryAcquire(ip)) {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "report rate limit");
         }
         Integer exists = jdbc.queryForObject(

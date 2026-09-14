@@ -1,0 +1,172 @@
+package com.healingmap;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+
+import static org.assertj.core.api.Assertions.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+// Issue #16 — 보안 기본선: 헤더·CSRF·로그인 잠금·감사 마스킹·업로드 검증
+class SecurityBaselineTest extends AbstractIntegrationTest {
+
+    @Autowired MockMvc mvc;
+    @Autowired javax.sql.DataSource ds;
+
+    private org.springframework.mock.web.MockHttpSession login() throws Exception {
+        MvcResult res = mvc.perform(post("/api/admin/auth/login").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"admin\",\"password\":\"admin-dev-only\"}"))
+                .andExpect(status().isOk()).andReturn();
+        return (org.springframework.mock.web.MockHttpSession) res.getRequest().getSession(false);
+    }
+
+    private long shopId(String name) throws Exception {
+        try (var c = ds.getConnection();
+             var ps = c.prepareStatement("SELECT id FROM shops WHERE name=?")) {
+            ps.setString(1, name);
+            var rs = ps.executeQuery(); rs.next();
+            return rs.getLong(1);
+        }
+    }
+
+    private static byte[] encode(String format, int w, int h) throws Exception {
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        ImageIO.write(new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB), format, bos);
+        return bos.toByteArray();
+    }
+
+    // VP8X 컨테이너 — 디코딩 없이 헤더만으로 차원을 선언하는 최소 webp
+    private static byte[] webpVp8x(int w, int h) {
+        byte[] b = new byte[30];
+        System.arraycopy(new byte[]{'R','I','F','F'}, 0, b, 0, 4);
+        putLe32(b, 4, 22); // RIFF size = total - 8
+        System.arraycopy(new byte[]{'W','E','B','P','V','P','8','X'}, 0, b, 8, 8);
+        putLe32(b, 16, 10); // VP8X chunk size
+        putLe24(b, 24, w - 1);
+        putLe24(b, 27, h - 1);
+        return b;
+    }
+
+    private static void putLe32(byte[] b, int off, int v) {
+        b[off] = (byte) v; b[off + 1] = (byte) (v >> 8);
+        b[off + 2] = (byte) (v >> 16); b[off + 3] = (byte) (v >> 24);
+    }
+
+    private static void putLe24(byte[] b, int off, int v) {
+        b[off] = (byte) v; b[off + 1] = (byte) (v >> 8); b[off + 2] = (byte) (v >> 16);
+    }
+
+    @Test
+    void securityHeadersPresentOnApiResponses() throws Exception {
+        mvc.perform(get("/api/regions"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+                .andExpect(header().string("X-Frame-Options", "DENY"))
+                .andExpect(header().string("Referrer-Policy", "no-referrer"))
+                .andExpect(header().exists("Content-Security-Policy"));
+    }
+
+    @Test
+    void adminWriteWithoutCsrfTokenRejected() throws Exception {
+        var session = login();
+        mvc.perform(post("/api/admin/shops").session(session)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"regionId\":1,\"name\":\"x\",\"address\":\"a\",\"phone\":\"0507-0000-0000\"}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void loginLocksOutAfterRepeatedFailures() throws Exception {
+        // 존재하지 않는 계정으로 격리 — 다른 테스트의 admin 실패 카운터와 무관
+        for (int i = 0; i < 5; i++) {
+            mvc.perform(post("/api/admin/auth/login").with(csrf())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"username\":\"lockprobe\",\"password\":\"bad\"}"))
+                    .andExpect(status().isUnauthorized());
+        }
+        mvc.perform(post("/api/admin/auth/login").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"lockprobe\",\"password\":\"bad\"}"))
+                .andExpect(status().isTooManyRequests());
+    }
+
+    @Test
+    void auditSummaryMasksPhoneNumber() throws Exception {
+        var session = login();
+        long regionId;
+        try (var c = ds.getConnection();
+             var ps = c.prepareStatement("SELECT id FROM regions WHERE code='41281110'")) {
+            var rs = ps.executeQuery(); rs.next();
+            regionId = rs.getLong(1);
+        }
+        MvcResult created = mvc.perform(post("/api/admin/shops").with(csrf()).session(session)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"regionId\":" + regionId + ",\"name\":\"가상마스킹샵\",\"address\":\"경기도 고양시 일산동구 가상로 1\",\"phone\":\"0507-1234-5678\"}"))
+                .andExpect(status().isOk()).andReturn();
+        long id = Long.parseLong(com.jayway.jsonpath.JsonPath.read(
+                created.getResponse().getContentAsString(), "$.id").toString());
+
+        MvcResult logs = mvc.perform(get("/api/admin/audit-logs")
+                        .param("targetType", "shop").param("targetId", String.valueOf(id))
+                        .session(session))
+                .andExpect(status().isOk()).andReturn();
+        String body = logs.getResponse().getContentAsString();
+        assertThat(body).doesNotContain("0507-1234-5678");
+        assertThat(body).contains("****");
+    }
+
+    @Test
+    void uploadRejectsUndecodableJpegMagic() throws Exception {
+        var session = login();
+        long shopId = shopId("가상테라피A");
+        // 매직만 있고 디코딩 불가한 바이트 → 거부
+        byte[] fake = new byte[]{(byte)0xFF,(byte)0xD8,(byte)0xFF,(byte)0xE0,0,0,0,0,0,0};
+        MockMultipartFile f = new MockMultipartFile("file", "x.jpg", "image/jpeg", fake);
+        mvc.perform(multipart("/api/admin/shops/" + shopId + "/photos").file(f).with(csrf()).session(session))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void uploadAcceptsRealEncodedImages() throws Exception {
+        var session = login();
+        long shopId = shopId("가상테라피A");
+        MockMultipartFile png = new MockMultipartFile("file", "p.png", "image/png", encode("png", 8, 8));
+        mvc.perform(multipart("/api/admin/shops/" + shopId + "/photos").file(png).with(csrf()).session(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.mimeType").value("image/png"));
+    }
+
+    @Test
+    void uploadRejectsDeclaredTypeMismatch() throws Exception {
+        var session = login();
+        long shopId = shopId("가상테라피A");
+        // 실제 PNG인데 image/jpeg로 선언 → 거부
+        MockMultipartFile f = new MockMultipartFile("file", "p.png", "image/jpeg", encode("png", 8, 8));
+        mvc.perform(multipart("/api/admin/shops/" + shopId + "/photos").file(f).with(csrf()).session(session))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void uploadRejectsWebpWithAbsurdDimensions() throws Exception {
+        var session = login();
+        long shopId = shopId("가상테라피A");
+        MockMultipartFile huge = new MockMultipartFile("file", "h.webp", "image/webp", webpVp8x(20000, 20000));
+        mvc.perform(multipart("/api/admin/shops/" + shopId + "/photos").file(huge).with(csrf()).session(session))
+                .andExpect(status().isBadRequest());
+
+        MockMultipartFile ok = new MockMultipartFile("file", "o.webp", "image/webp", webpVp8x(100, 100));
+        mvc.perform(multipart("/api/admin/shops/" + shopId + "/photos").file(ok).with(csrf()).session(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.mimeType").value("image/webp"));
+    }
+}

@@ -1,5 +1,6 @@
 package com.healingmap.admin;
 
+import com.healingmap.photo.ImageInspector;
 import com.healingmap.photo.PhotoStorage;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
@@ -20,6 +21,8 @@ import java.util.*;
 @RequestMapping("/api/admin")
 public class AdminShopController {
 
+    private static final org.slf4j.Logger log =
+            org.slf4j.LoggerFactory.getLogger(AdminShopController.class);
     private static final int MAX_PHOTOS = 10;
     private static final long MAX_BYTES = 10 * 1024 * 1024;
     private static final java.util.regex.Pattern TIME_RE =
@@ -279,8 +282,17 @@ public class AdminShopController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "size limit");
         }
         byte[] data = file.getBytes();
-        String mime = detectImageMime(data);
-        if (mime == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "not an allowed image");
+        ImageInspector.ImageInfo info = ImageInspector.inspect(data);
+        if (info == null) {
+            log.warn("rejected upload shop={} bytes={} — undecodable or out-of-bounds image", id, data.length);
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "not an allowed image");
+        }
+        String declared = file.getContentType();
+        if (declared != null && declared.startsWith("image/") && !declared.equals(info.mime())) {
+            log.warn("rejected upload shop={} declared={} detected={}", id, declared, info.mime());
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "content-type mismatch");
+        }
+        String mime = info.mime();
 
         String ext = switch (mime) {
             case "image/png" -> "png";
@@ -394,16 +406,5 @@ public class AdminShopController {
 
     private void rependIfPublished(long shopId) {
         jdbc.update("UPDATE shops SET status='PENDING' WHERE id=? AND status='PUBLISHED'", shopId);
-    }
-
-    static String detectImageMime(byte[] b) {
-        if (b.length >= 3 && (b[0] & 0xFF) == 0xFF && (b[1] & 0xFF) == 0xD8 && (b[2] & 0xFF) == 0xFF)
-            return "image/jpeg";
-        if (b.length >= 4 && (b[0] & 0xFF) == 0x89 && b[1] == 0x50 && b[2] == 0x4E && b[3] == 0x47)
-            return "image/png";
-        if (b.length >= 12 && b[0] == 0x52 && b[1] == 0x49 && b[2] == 0x46 && b[3] == 0x46
-                && b[8] == 0x57 && b[9] == 0x45 && b[10] == 0x42 && b[11] == 0x50)
-            return "image/webp";
-        return null;
     }
 }

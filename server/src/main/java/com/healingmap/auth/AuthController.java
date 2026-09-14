@@ -1,7 +1,11 @@
 package com.healingmap.auth;
 
+import com.healingmap.security.RateLimiter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -20,18 +24,24 @@ import java.util.concurrent.ConcurrentHashMap;
 @RequestMapping("/api/admin/auth")
 public class AuthController {
 
+    private static final Logger log = LoggerFactory.getLogger(AuthController.class);
+
     private static final int MAX_FAILURES = 5;
     private static final long LOCK_SECONDS = 300;
+    private static final int MAX_TRACKED_KEYS = 10_000;
 
     private final AuthenticationManager authManager;
     private final JdbcTemplate jdbc;
     private final Map<String, FailCount> failures = new ConcurrentHashMap<>();
+    private final RateLimiter attemptLimiter;
 
     private record FailCount(int count, Instant lockedUntil) {}
 
-    public AuthController(AuthenticationManager authManager, JdbcTemplate jdbc) {
+    public AuthController(AuthenticationManager authManager, JdbcTemplate jdbc,
+                          @Value("${app.security.login-attempt-rate-limit:30}") int attemptsPerMinute) {
         this.authManager = authManager;
         this.jdbc = jdbc;
+        this.attemptLimiter = new RateLimiter(attemptsPerMinute, 60_000);
     }
 
     public record LoginRequest(String username, String password) {}
@@ -42,8 +52,13 @@ public class AuthController {
             return ResponseEntity.badRequest().body(Map.of("error", "missing credentials"));
         }
         String key = req.username() + "|" + request.getRemoteAddr();
+        if (!attemptLimiter.tryAcquire(key)) {
+            log.warn("login attempt rate limit exceeded username={} ip={}", req.username(), request.getRemoteAddr());
+            return ResponseEntity.status(429).body(Map.of("error", "too many attempts"));
+        }
         FailCount fc = failures.get(key);
         if (fc != null && fc.lockedUntil() != null && fc.lockedUntil().isAfter(Instant.now())) {
+            log.warn("login rejected — locked key username={} ip={}", req.username(), request.getRemoteAddr());
             return ResponseEntity.status(429).body(Map.of("error", "too many attempts"));
         }
         try {
@@ -59,14 +74,17 @@ public class AuthController {
             jdbc.update("UPDATE admin_users SET last_login_at=now() WHERE username=?", req.username());
             Map<String, Object> profile = jdbc.queryForMap(
                     "SELECT display_name, role FROM admin_users WHERE username=?", req.username());
+            log.info("admin login success username={} ip={}", req.username(), request.getRemoteAddr());
             return ResponseEntity.ok(Map.of(
                     "displayName", profile.get("display_name"),
                     "role", profile.get("role")));
         } catch (BadCredentialsException e) {
+            boundFailureKeys();
             failures.compute(key, (k, cur) -> {
                 int n = (cur == null ? 0 : cur.count()) + 1;
                 return new FailCount(n, n >= MAX_FAILURES ? Instant.now().plusSeconds(LOCK_SECONDS) : null);
             });
+            log.warn("admin login failed username={} ip={}", req.username(), request.getRemoteAddr());
             return ResponseEntity.status(401).body(Map.of("error", "invalid credentials"));
         }
     }
@@ -77,5 +95,13 @@ public class AuthController {
         if (session != null) session.invalidate();
         SecurityContextHolder.clearContext();
         return ResponseEntity.ok(Map.of("ok", true));
+    }
+
+    // 실패 카운터 맵 상한 — 만료 잠금부터 정리하고, 그래도 넘치면 전체 초기화(메모리 보호)
+    private void boundFailureKeys() {
+        if (failures.size() <= MAX_TRACKED_KEYS) return;
+        Instant now = Instant.now();
+        failures.values().removeIf(fc -> fc.lockedUntil() == null || fc.lockedUntil().isBefore(now));
+        if (failures.size() > MAX_TRACKED_KEYS) failures.clear();
     }
 }

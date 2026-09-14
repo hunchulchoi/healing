@@ -134,8 +134,10 @@ class AdminApiTest extends AbstractIntegrationTest {
         mvc.perform(multipart("/api/admin/shops/" + shopId + "/photos").file(bad).with(csrf()).session(session))
                 .andExpect(status().isBadRequest());
 
-        // real jpeg magic
-        byte[] jpeg = new byte[]{(byte)0xFF,(byte)0xD8,(byte)0xFF,(byte)0xE0,0,0,0,0,0,0};
+        // real jpeg (ImageIO 인코딩)
+        var bos = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(8, 8, java.awt.image.BufferedImage.TYPE_INT_RGB), "jpg", bos);
+        byte[] jpeg = bos.toByteArray();
         MockMultipartFile ok = new MockMultipartFile("file", "p.jpg", "image/jpeg", jpeg);
         mvc.perform(multipart("/api/admin/shops/" + shopId + "/photos").file(ok).with(csrf()).session(session))
                 .andExpect(status().isOk())
