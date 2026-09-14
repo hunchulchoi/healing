@@ -40,7 +40,7 @@ onBeforeUnmount(() => {
   padding: 8px 12px; background: #1f2937; color: #fff; font-size: 13px;
 }
 .update-toast button {
-  padding: 4px 12px; min-height: 32px; border: 1px solid #fff; border-radius: 4px;
+  padding: 8px 16px; min-height: 44px; border: 1px solid #fff; border-radius: 4px;
   background: transparent; color: #fff; font-size: 13px;
 }
 .offline-banner {

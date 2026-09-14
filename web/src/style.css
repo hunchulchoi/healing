@@ -1,0 +1,25 @@
+/* 전역 — 모바일 우선, 접근성 기본 */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Pretendard',
+    'Noto Sans KR', sans-serif;
+  color: #1f2937;
+  background: #fff;
+}
+/* 키보드 포커스 가시성 (SCR 접근성 기준) */
+:focus-visible {
+  outline: 2px solid #3B7C5F;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+button { cursor: pointer; font-family: inherit; }
+button:disabled { cursor: default; opacity: .6; }
+a { color: #2F6349; }
+/* 작은 폭 대응: 최소 320px까지 컬럼 유지 */
+@media (max-width: 360px) {
+  .dong-filter button { font-size: 12px; padding: 6px 10px; min-width: 44px; }
+}
+/* 동적 콘텐츠 스크린리더 통지 */
+[aria-live] { min-height: 1em; }

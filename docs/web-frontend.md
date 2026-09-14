@@ -70,3 +70,15 @@
 - 갱신: `reg.waiting` 즉시 통지 + `updatefound`/`statechange` + `visibilitychange`·1시간 주기 `reg.update()` → `sw-update` 이벤트 → App.vue 토스트 "새 버전 — 새로고침"
 - 오프라인: `navigator.onLine`+online/offline 이벤트 → "오프라인 상태, 최신 아닐 수 있음" 배너 (오인 방지)
 - 테스트: sw.js 샌드박스 평가 8건(캐시 규칙·비OK 미저장·관리자 제외·버전 정리)
+
+## 접근성·반응형·지원표 (Issue #15)
+
+- 전역 `src/style.css` (main.ts import): `:focus-visible` 아웃라인, 360px 이하 동 버튼 폰트/패딩 축소+`min-width:44px` 유지
+- 터치 타깃: 동 필터·위치·재시도·필터초기화·설치·닫기·상세 복귀 버튼 모두 `min-height/width ≥44px`
+- ARIA: 동 필터 `aria-pressed`, 샵 목록 `aria-live=polite`+`aria-label`+선택 `aria-current`, 오류 배너 `role=alert`, 지도 실패 `role=status`, 데모 배너 `role=note`, 장식 아이콘·이모지 `aria-hidden`
+- 키보드: 목록 항목은 링크만 포커스 대상(중첩 포커스 방지) — Enter=상세 이동(네이티브), Space=선택(마커 포커스)
+- 대비: 본문 #1f2937, 보조 텍스트·주소·전화·힌트·notfound #767676 이상(WCAG AA 4.5:1), 느림 안내 #92400e
+- 레이아웃: 홈·상세 `max-width:560px` 중앙 컬럼 — 데스크톱 과도 확장 방지
+- 상세 상태: `role=status` 로딩, 404(비공개 포함) vs 네트워크 오류 분리(`role=alert`+재시도), 고정 전화 버튼 가림 방지 스페이서는 콘텐츠 최하단
+- 설치 배너: 카카오톡·네이버·라인·인스타·페북 인앱 UA 감지 시 비표시
+- 지원표: `docs/support-matrix.md` — 320~560px, iOS16+, Chrome110+, 삼성인터넷 최신, 인앱 제한, IE/구형 WebView 미지원. 실기기 설치·갱신 검증은 #19(HTTPS 배포) 후 기록

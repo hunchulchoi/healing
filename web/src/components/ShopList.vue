@@ -5,15 +5,17 @@ const store = useShopsStore();
 </script>
 
 <template>
-  <ul class="shop-list">
+  <ul class="shop-list" aria-live="polite" aria-label="샵 목록">
     <li
       v-for="s in store.shops"
       :key="s.id"
       class="shop-item"
       :class="{ selected: s.id === store.selectedId }"
+      :aria-current="s.id === store.selectedId ? 'true' : undefined"
       @click="store.select(s.id)"
     >
-      <RouterLink :to="`/shops/${s.id}`" class="shop-link" @click.stop>
+      <RouterLink :to="`/shops/${s.id}`" class="shop-link" @click.stop
+        @keydown.space.prevent="store.select(s.id)">
         <strong>{{ s.name }}</strong>
         <span class="addr">{{ s.road_address || s.address }}</span>
         <span class="phone">{{ s.phone }}</span>
@@ -39,13 +41,13 @@ const store = useShopsStore();
 .shop-item { border-bottom: 1px solid #eee; }
 .shop-item.selected { background: #eef4ff; }
 .shop-link { display: block; padding: 12px 16px; color: inherit; text-decoration: none; }
-.addr, .phone { display: block; font-size: 13px; color: #666; }
-.state { padding: 24px; text-align: center; color: #888; }
+.addr, .phone { display: block; font-size: 13px; color: #767676; }
+.state { padding: 24px; text-align: center; color: #767676; }
 .empty-icon { font-size: 28px; margin: 0 0 6px; }
-.hint { font-size: 12px; color: #aaa; margin: 4px 0 0; }
-.slow { font-size: 12px; color: #d97706; margin-top: 6px; }
+.hint { font-size: 12px; color: #767676; margin: 4px 0 0; }
+.slow { font-size: 12px; color: #92400e; margin-top: 6px; }
 .reset-filter {
-  margin-top: 10px; padding: 8px 16px; border: 1px solid #3B7C5F;
-  border-radius: 6px; background: #fff; color: #3B7C5F; font-size: 14px;
+  margin-top: 10px; padding: 10px 20px; min-height: 44px;
+  border: 1px solid #3B7C5F; border-radius: 6px; background: #fff; color: #3B7C5F; font-size: 14px;
 }
 </style>

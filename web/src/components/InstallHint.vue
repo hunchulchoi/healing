@@ -36,6 +36,9 @@ onMounted(() => {
   const nav = navigator as any;
   const ua = nav.userAgent || '';
   // iPadOS 13+는 Macintosh UA + maxTouchPoints — 터치 가능 Mac도 iOS로 처리
+  // 인앱 브라우저(카카오톡·네이버·라인)는 설치 불가 — 안내 생략
+  const inApp = /KAKAOTALK|NAVER|Line|Instagram|FBAN|FBAV/i.test(ua);
+  if (inApp) return;
   const ios = /iPhone|iPad|iPod/.test(ua)
     || (/Macintosh/.test(ua) && nav.maxTouchPoints > 1);
   const standalone = nav.standalone === true

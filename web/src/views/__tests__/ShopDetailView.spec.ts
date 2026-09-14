@@ -110,6 +110,29 @@ describe('ShopDetailView', () => {
     expect(w.text()).not.toContain('09:30:00');
   });
 
+  it('shows loading then content', async () => {
+    const { fetchShop } = await import('../../api');
+    let resolveIt: (v: any) => void;
+    vi.mocked(fetchShop).mockReturnValueOnce(new Promise((r) => { resolveIt = r; }));
+    const { w } = await render();
+    expect(w.text()).toContain('불러오는 중');
+    resolveIt!(baseShop);
+    await flushPromises();
+    expect(w.text()).toContain('가상테라피A');
+  });
+
+  it('network error shows retry (not 404 page)', async () => {
+    const { fetchShop } = await import('../../api');
+    vi.mocked(fetchShop).mockRejectedValueOnce(new Error('fetch failed'));
+    const { w } = await render();
+    expect(w.text()).toContain('오류가 발생했습니다');
+    expect(w.text()).not.toContain('찾을 수 없는 페이지');
+    // 재시도 성공 시 내용 표시
+    await w.find('.retry-btn').trigger('click');
+    await flushPromises();
+    expect(w.text()).toContain('가상테라피A');
+  });
+
   it('reacts to route param changes', async () => {
     const { fetchShop } = await import('../../api');
     const { w, router } = await render('1');

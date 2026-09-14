@@ -37,7 +37,7 @@ onBeforeUnmount(() => props.provider?.destroy());
 
 <template>
   <div class="map-wrap">
-    <div v-if="!provider || failed" class="map-fallback">
+    <div v-if="!provider || failed" class="map-fallback" role="status">
       <p class="map-error-icon" aria-hidden="true">⚠</p>
       <p>지도를 불러오지 못했습니다. 목록에서 샵을 선택하세요.</p>
       <button v-if="failed" class="map-retry" @click="mountMap">지도 다시 시도</button>
@@ -53,11 +53,11 @@ onBeforeUnmount(() => props.provider?.destroy());
   position: absolute; inset: 0; z-index: 1;
   display: flex; flex-direction: column; gap: 10px;
   align-items: center; justify-content: center;
-  background: #f5f5f5; color: #888; font-size: 14px;
+  background: #f5f5f5; color: #767676; font-size: 14px;
 }
 .map-error-icon { font-size: 28px; margin: 0; }
 .map-retry {
-  padding: 8px 16px; border: 1px solid #3B7C5F; border-radius: 6px;
+  padding: 10px 20px; min-height: 44px; border: 1px solid #3B7C5F; border-radius: 6px;
   background: #fff; color: #3B7C5F; font-size: 14px;
 }
 </style>

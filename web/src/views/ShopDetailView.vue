@@ -10,6 +10,8 @@ const route = useRoute();
 const store = useShopsStore();
 const shop = ref<ShopDetail | null>(null);
 const notFound = ref(false);
+const loading = ref(true);
+const loadError = ref(false);
 const mapEl = ref<HTMLElement>();
 let miniMap: MapProvider | null = null;
 
@@ -29,15 +31,25 @@ async function loadShop(rawId: string | string[]) {
   const id = Number(Array.isArray(rawId) ? rawId[0] : rawId);
   if (!id || isNaN(id)) {
     notFound.value = true;
+    loading.value = false;
     return;
   }
+  loading.value = true;
+  loadError.value = false;
   try {
     notFound.value = false;
     shop.value = await fetchShop(id);
-  } catch {
-    notFound.value = true; // 비공개 샵 — 정보 비노출 (SCR-U-02 / SCR-U-08)
+  } catch (e) {
+    // 404 = 비공개 샵(정보 비노출), 그 외 = 네트워크 오류(재시도 가능)
+    if (e instanceof Error && e.message.includes('404')) {
+      notFound.value = true;
+    } else {
+      loadError.value = true;
+    }
+    loading.value = false;
     return;
   }
+  loading.value = false;
   // 미니 지도 — 키 없거나 SDK 실패 시 좌표 텍스트 fallback 유지
   const key = import.meta.env.VITE_KAKAO_MAP_KEY;
   if (key && shop.value.lat != null && shop.value.lng != null) {
@@ -64,8 +76,13 @@ onBeforeUnmount(() => miniMap?.destroy());
 
 <template>
   <div class="detail">
-    <div v-if="notFound" class="notfound">
-      <p class="notfound-icon">🚫</p>
+    <div v-if="loading" class="state-msg" role="status">불러오는 중…</div>
+    <div v-else-if="loadError" class="state-msg" role="alert">
+      <p>불러오는 중 오류가 발생했습니다.</p>
+      <button class="retry-btn" @click="loadShop(route.params.id)">다시 시도</button>
+    </div>
+    <div v-else-if="notFound" class="notfound">
+      <p class="notfound-icon" aria-hidden="true">🚫</p>
       <h2>찾을 수 없는 페이지입니다.</h2>
       <p class="notfound-sub">숨겨졌거나 삭제된 샵입니다.</p>
       <RouterLink to="/" class="back-btn">← 목록으로</RouterLink>
@@ -91,7 +108,6 @@ onBeforeUnmount(() => miniMap?.destroy());
 
       <a v-if="callable" :href="`tel:${shop.phone}`" class="call">전화하기 {{ shop.phone }}</a>
       <p v-else class="phone-text">{{ shop.phone }}</p>
-      <div v-if="callable" class="call-spacer" />
 
       <section v-if="sortedHours.length" class="hours">
         <h2>영업시간</h2>
@@ -120,6 +136,8 @@ onBeforeUnmount(() => miniMap?.destroy());
           class="back"
         >← 목록으로</RouterLink>
       </div>
+      <!-- 고정 전화 버튼이 하단 콘텐츠를 가리지 않도록 스페이서는 최하단 -->
+      <div v-if="callable" class="call-spacer" />
     </template>
   </div>
 </template>
@@ -128,7 +146,7 @@ onBeforeUnmount(() => miniMap?.destroy());
 .detail { padding: 16px; max-width: 560px; margin: 0 auto; }
 .photos { display: flex; gap: 8px; overflow-x: auto; }
 .photo { width: 200px; height: 140px; object-fit: cover; border-radius: 8px; flex: none; background: #eee; }
-.no-photo { color: #999; font-size: 13px; }
+.no-photo { color: #767676; font-size: 13px; }
 h1 { font-size: 22px; margin: 12px 0 4px; }
 .dong, .addr { color: #666; font-size: 14px; margin: 2px 0; }
 .call {
@@ -150,15 +168,20 @@ h1 { font-size: 22px; margin: 12px 0 4px; }
 .day { width: 20px; font-weight: 600; }
 h2 { font-size: 16px; margin: 20px 0 8px; }
 .intro p { white-space: pre-wrap; overflow-wrap: anywhere; }
-.coord { font-size: 12px; color: #999; }
+.coord { font-size: 12px; color: #767676; }
 .actions { margin-top: 20px; }
-.back { display: inline-block; color: #3B7C5F; text-decoration: none; }
-.notfound { text-align: center; color: #888; margin-top: 40px; }
+.back { display: inline-flex; align-items: center; min-height: 44px; color: #3B7C5F; text-decoration: none; }
+.state-msg { padding: 40px 0; text-align: center; color: #767676; }
+.retry-btn {
+  margin-top: 10px; padding: 10px 20px; min-height: 44px;
+  border: 1px solid #3B7C5F; border-radius: 6px; background: #fff; color: #3B7C5F;
+}
+.notfound { text-align: center; color: #767676; margin-top: 40px; }
 .notfound-icon { font-size: 40px; margin-bottom: 8px; }
 .notfound h2 { font-size: 18px; margin: 8px 0 4px; color: #1f2937; }
 .notfound-sub { font-size: 13px; color: #6b7280; margin-bottom: 20px; }
 .back-btn {
-  display: inline-block; padding: 8px 16px; border: 1px solid #3B7C5F;
+  display: inline-flex; align-items: center; padding: 8px 16px; min-height: 44px; border: 1px solid #3B7C5F;
   border-radius: 6px; color: #3B7C5F; text-decoration: none; font-size: 14px;
 }
 </style>

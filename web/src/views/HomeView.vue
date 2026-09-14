@@ -59,7 +59,7 @@ function retryAll() {
     <div v-if="geoDenied" class="geo-banner" role="alert">
       위치 권한이 거부되었습니다. 위의 동 버튼으로 지역을 직접 선택하세요.
     </div>
-    <div v-if="store.error" class="error-banner">
+    <div v-if="store.error" class="error-banner" role="alert">
       데이터를 불러오는 중 오류가 발생했습니다.
       <button class="retry" @click="retryAll">다시 시도</button>
     </div>
@@ -72,11 +72,11 @@ function retryAll() {
 </template>
 
 <style scoped>
-.home { display: flex; flex-direction: column; height: 100dvh; }
+.home { display: flex; flex-direction: column; height: 100dvh; max-width: 560px; margin: 0 auto; }
 .map-area { position: relative; }
 .locate {
   position: absolute; right: 12px; bottom: 12px; z-index: 2;
-  width: 40px; height: 40px; border-radius: 50%; border: 1px solid #ccc;
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid #ccc;
   background: #fff; font-size: 20px;
 }
 .geo-banner {
@@ -88,7 +88,7 @@ function retryAll() {
   padding: 10px; background: #fee2e2; color: #991b1b; font-size: 13px;
 }
 .retry {
-  padding: 4px 12px; border: 1px solid #991b1b; border-radius: 4px;
+  padding: 8px 16px; min-height: 44px; border: 1px solid #991b1b; border-radius: 4px;
   background: #fff; color: #991b1b; font-size: 13px;
 }
 </style>
