@@ -7,3 +7,6 @@ build/
 *.swp
 target/
 server/uploads/
+node_modules/
+dist/
+*.tsbuildinfo
