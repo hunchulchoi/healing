@@ -159,4 +159,16 @@ describe('demo banner + filter restore', () => {
     expect(store.dongCode).toBe('41281110');
     w.unmount();
   });
+
+  it('shows the current result count for the selected map/list dataset', () => {
+    const store = useShopsStore();
+    store.shops = [
+      { id: 1, name: '가상A', lat: null, lng: null, address: 'a', phone: '0507-1', dong_code: '1', dong_name: '동' },
+      { id: 2, name: '가상B', lat: null, lng: null, address: 'b', phone: '0507-2', dong_code: '1', dong_name: '동' },
+    ];
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: HomeView }] });
+    const w = mount(HomeView, { global: { plugins: [router], stubs: { MapView: true, DongFilter: true, InstallHint: true, ShopList: true } } });
+    expect(w.find('.result-count').text()).toContain('2개');
+    w.unmount();
+  });
 });

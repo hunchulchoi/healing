@@ -2,6 +2,12 @@
 import { useShopsStore } from '../stores/shops';
 
 const store = useShopsStore();
+const emit = defineEmits<{ select: [id: number] }>();
+
+function selectShop(id: number) {
+  store.select(id);
+  emit('select', id);
+}
 </script>
 
 <template>
@@ -12,10 +18,10 @@ const store = useShopsStore();
       class="shop-item"
       :class="{ selected: s.id === store.selectedId }"
       :aria-current="s.id === store.selectedId ? 'true' : undefined"
-      @click="store.select(s.id)"
+      @click="selectShop(s.id)"
     >
-      <RouterLink :to="`/shops/${s.id}`" class="shop-link" @click.stop
-        @keydown.space.prevent="store.select(s.id)">
+      <RouterLink :to="`/shops/${s.id}`" class="shop-link" @click.stop="selectShop(s.id)"
+        @keydown.space.prevent="selectShop(s.id)">
         <strong>{{ s.name }}</strong>
         <span class="addr">{{ s.road_address || s.address }}</span>
         <span class="phone">{{ s.phone }}</span>

@@ -98,6 +98,19 @@ class PhotoServeTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void servesPublishedDevSeedPlaceholder() throws Exception {
+        Long shopId = getShopId("가상테라피A");
+        String key = jdbc.queryForObject(
+                "SELECT storage_key FROM shop_photos WHERE shop_id=? ORDER BY sort_order LIMIT 1",
+                String.class, shopId);
+
+        mvc.perform(get("/photos/" + key))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.valueOf("image/svg+xml")))
+                .andExpect(header().string("Cache-Control", "public, max-age=86400"));
+    }
+
+    @Test
     void blocksPathTraversal() throws Exception {
         // StrictHttpFirewall or our controller rejects path traversal attempts with 400 or 404
         mvc.perform(get("/photos/../pom.xml"))

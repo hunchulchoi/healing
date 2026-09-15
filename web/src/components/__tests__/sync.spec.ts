@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
+import { mount, flushPromises } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { createRouter, createMemoryHistory } from 'vue-router';
 
@@ -65,6 +65,21 @@ describe('map-list sync', () => {
     await list.vm.$nextTick();
     expect(store.selectedId).toBe(1);
     expect(list.findAll('.shop-item')[0].classes()).toContain('selected');
+  });
+
+  it('emits the selected shop so the discovery page can open its detail', async () => {
+    setActivePinia(createPinia());
+    const store = useShopsStore();
+    await store.loadShops();
+    const provider = fakeProvider();
+    const map = mount(MapView, { props: { provider } });
+    await flushPromises();
+
+    provider.emitSelect(1);
+    await map.vm.$nextTick();
+
+    expect(map.emitted('select')).toEqual([[1]]);
+    expect(store.selectedId).toBe(1);
   });
 
   it('markers refresh when shops change', async () => {

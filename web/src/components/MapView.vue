@@ -4,6 +4,7 @@ import { useShopsStore } from '../stores/shops';
 import type { MapProvider } from '../map/MapProvider';
 
 const props = defineProps<{ provider: MapProvider | null }>();
+const emit = defineEmits<{ select: [id: number] }>();
 const store = useShopsStore();
 const el = ref<HTMLElement>();
 const failed = ref(false);
@@ -14,7 +15,10 @@ async function mountMap() {
   failed.value = false;
   try {
     await props.provider.mount(el.value);
-    props.provider.onMarkerSelect((id) => store.select(id));
+    props.provider.onMarkerSelect((id) => {
+      store.select(id);
+      emit('select', id);
+    });
     props.provider.setMarkers(store.shops);
   } catch {
     failed.value = true;

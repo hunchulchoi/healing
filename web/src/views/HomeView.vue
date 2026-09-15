@@ -50,12 +50,19 @@ function retryAll() {
   store.loadRegions();
   store.loadShops();
 }
+
+function openShop(id: number) {
+  router.push({ path: `/shops/${id}` });
+}
 </script>
 
 <template>
   <div class="home">
     <InstallHint />
     <DongFilter />
+    <p class="result-count" aria-live="polite">
+      {{ store.loading ? '업체를 불러오는 중…' : `공개된 샵 ${store.shops.length}개` }}
+    </p>
     <div v-if="geoDenied" class="geo-banner" role="alert">
       위치 권한이 거부되었습니다. 위의 동 버튼으로 지역을 직접 선택하세요.
     </div>
@@ -64,15 +71,16 @@ function retryAll() {
       <button class="retry" @click="retryAll">다시 시도</button>
     </div>
     <div class="map-area">
-      <MapView :provider="provider" />
+      <MapView :provider="provider" @select="openShop" />
       <button class="locate" aria-label="현재 위치" @click="locate">⊕</button>
     </div>
-    <ShopList />
+    <ShopList @select="openShop" />
   </div>
 </template>
 
 <style scoped>
 .home { display: flex; flex-direction: column; height: 100dvh; max-width: 560px; margin: 0 auto; }
+.result-count { margin: 0; padding: 0 12px 8px; color: #5f6b65; font-size: 13px; }
 .map-area { position: relative; }
 .locate {
   position: absolute; right: 12px; bottom: 12px; z-index: 2;

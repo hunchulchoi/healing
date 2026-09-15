@@ -2,6 +2,7 @@ package com.healingmap.pub;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -41,9 +42,20 @@ public class PhotoServeController {
         }
         Path target = root.resolve(key).normalize();
         // 심볼릭 링크 우회 차단: root 밖 실경로·링크 파일은 제공하지 않는다
-        if (!target.startsWith(root)
-                || !isPublicPhoto(key)
-                || !Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS)) {
+        if (!target.startsWith(root) || !isPublicPhoto(key)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+        // 개발 seed는 실제 업소 사진을 사용하지 않는다. 공개 샵에만 연결된 키를
+        // 정적 안내 이미지로 제공해 상세 화면의 깨진 이미지를 막는다.
+        if (key.matches("seed/placeholder-\\d+-[12]\\.jpg")) {
+            Resource placeholder = new ClassPathResource("static/demo-shop-placeholder.svg");
+            if (!placeholder.exists()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+            return ResponseEntity.ok()
+                    .contentType(MediaType.valueOf("image/svg+xml"))
+                    .header("Cache-Control", "public, max-age=86400")
+                    .body(placeholder);
+        }
+        if (!Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS)) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
         String name = target.getFileName().toString().toLowerCase();

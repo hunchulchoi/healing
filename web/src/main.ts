@@ -10,8 +10,9 @@ import ShopDetailView from './views/ShopDetailView.vue';
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', component: LandingView },
+    { path: '/', component: HomeView },
     { path: '/map', component: HomeView },
+    { path: '/intro', component: LandingView },
     { path: '/shops/:id', component: ShopDetailView },
   ],
 });

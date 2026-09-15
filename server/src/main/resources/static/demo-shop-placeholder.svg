@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" role="img" aria-labelledby="title desc">
+  <title id="title">가상 샵 예시 이미지</title>
+  <desc id="desc">힐링맵 데모에 사용되는 가상 이미지입니다.</desc>
+  <rect width="800" height="480" fill="#e5efe9"/>
+  <circle cx="400" cy="220" r="94" fill="#3B7C5F"/>
+  <path fill="#fffdf7" d="M400 152c-33 0-60 26-60 58 0 43 51 75 57 79a5 5 0 0 0 6 0c6-4 57-36 57-79 0-32-27-58-60-58Zm0 85c-14 0-25-11-25-24s11-24 25-24 25 11 25 24-11 24-25 24Z"/>
+  <text x="400" y="390" text-anchor="middle" fill="#3B7C5F" font-family="sans-serif" font-size="28">가상 데모 이미지</text>
+</svg>
