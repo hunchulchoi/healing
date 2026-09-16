@@ -110,34 +110,32 @@ function openShop(id: number) {
 </template>
 
 <style scoped>
-.home { position: relative; min-height: 100dvh; overflow: hidden; padding: 18px 16px 48px; color: #eff4ed; background: #0b110e; }
-.home::before { position: fixed; inset: 0; z-index: 0; content: ''; pointer-events: none; opacity: .035; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.home { position: relative; min-height: 100dvh; overflow: hidden; padding: 18px 16px 48px; color: #20382b; background: #f5f1e8; }
+.home::before { position: fixed; inset: 0; z-index: 0; content: ''; pointer-events: none; opacity: .03; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 .ambient { position: absolute; z-index: 0; width: 360px; height: 360px; border-radius: 50%; filter: blur(72px); pointer-events: none; }
-.ambient-one { top: -180px; right: -150px; background: rgba(101, 169, 126, .22); }
-.ambient-two { top: 420px; left: -240px; background: rgba(57, 116, 82, .16); }
+.ambient-one { top: -180px; right: -150px; background: rgba(130, 185, 141, .28); }
+.ambient-two { top: 420px; left: -240px; background: rgba(215, 175, 112, .16); }
 .discovery-shell { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; }
 .discovery-intro { padding: 2px 4px 28px; animation: enter .7s cubic-bezier(.16, 1, .3, 1) both; }
-.brand { display: inline-flex; align-items: center; gap: 9px; color: #f4f8f2; text-decoration: none; font-weight: 650; letter-spacing: -.04em; font-size: 18px; }
+.brand { display: inline-flex; align-items: center; gap: 9px; color: #20382b; text-decoration: none; font-weight: 650; letter-spacing: -.04em; font-size: 18px; }
 .brand img { filter: drop-shadow(0 8px 18px rgba(104, 183, 133, .24)); }
-.eyebrow { margin: 34px 0 9px; color: #92cda6; font-size: 10px; font-weight: 700; letter-spacing: .16em; }
+.eyebrow { margin: 34px 0 9px; color: #4f8b61; font-size: 10px; font-weight: 700; letter-spacing: .16em; }
 h1 { margin: 0; font-size: clamp(32px, 7vw, 54px); line-height: 1.13; letter-spacing: -.065em; font-weight: 680; word-break: keep-all; }
-h1 em { color: #8ac7a0; font-style: normal; }
-.intro-copy { max-width: 440px; margin: 15px 0 0; color: #a8b3aa; font-size: 14px; line-height: 1.7; word-break: keep-all; }
-.filter-panel, .map-panel, .shop-results { border: 1px solid rgba(229, 245, 232, .11); background: rgba(25, 35, 29, .72); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 24px 70px -32px rgba(0, 0, 0, .75); }
+h1 em { color: #4e9564; font-style: normal; }.intro-copy { max-width: 440px; margin: 15px 0 0; color: #627468; font-size: 14px; line-height: 1.7; word-break: keep-all; }
+.filter-panel, .map-panel, .shop-results { border: 1px solid rgba(51, 91, 62, .14); background: rgba(255, 255, 252, .76); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 24px 70px -32px rgba(65, 79, 57, .25); }
 .filter-panel { padding: 16px 0 10px; border-radius: 24px 24px 0 0; border-bottom: 0; }
-.filter-label { margin: 0 17px 4px; color: #c7d2c8; font-size: 12px; font-weight: 600; }
+.filter-label { margin: 0 17px 4px; color: #53665a; font-size: 12px; font-weight: 600; }
 .map-panel { overflow: hidden; border-radius: 0 0 24px 24px; }
 .map-meta { display: flex; align-items: center; justify-content: space-between; padding: 13px 17px; }
 .result-count { margin: 0; color: #eff4ed; font-size: 14px; font-weight: 650; letter-spacing: -.02em; }
-.map-meta span { color: #8ca497; font-size: 10px; font-weight: 700; letter-spacing: .12em; }
-.map-area { position: relative; overflow: hidden; border-top: 1px solid rgba(229, 245, 232, .09); }
+.map-meta span { color: #73917b; font-size: 10px; font-weight: 700; letter-spacing: .12em; }.map-area { position: relative; overflow: hidden; border-top: 1px solid rgba(51, 91, 62, .11); }
 .locate {
   position: absolute; right: 14px; bottom: 14px; z-index: 2; width: 46px; height: 46px;
-  border: 1px solid rgba(255,255,255,.18); border-radius: 50%; background: rgba(15, 26, 19, .86);
-  box-shadow: 0 12px 26px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.11); color: #c9ead3; font-size: 25px;
+  border: 1px solid rgba(255,255,255,.7); border-radius: 50%; background: #4f8d61;
+  box-shadow: 0 12px 26px rgba(49, 94, 57, .24), inset 0 1px rgba(255,255,255,.3); color: #fff; font-size: 25px;
   transition: transform .45s cubic-bezier(.16, 1, .3, 1), background .45s cubic-bezier(.16, 1, .3, 1);
 }
-.locate:hover { transform: scale(1.06); background: #315c43; }.locate:active { transform: scale(.96); }
+.locate:hover { transform: scale(1.06); background: #3e764e; }.locate:active { transform: scale(.96); }
 .geo-banner {
   padding: 10px 15px; background: #554521; color: #ffe8a6; font-size: 12px; text-align: center;
 }
@@ -149,7 +147,7 @@ h1 em { color: #8ac7a0; font-style: normal; }
 }
 .shop-results { margin-top: 16px; overflow: hidden; border-radius: 24px; animation: enter .8s .08s cubic-bezier(.16, 1, .3, 1) both; }
 .results-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 18px 18px 13px; }
-.results-heading p { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -.04em; }.results-heading span { color: #91a095; font-size: 11px; text-align: right; }
+.results-heading p { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -.04em; }.results-heading span { color: #78907e; font-size: 11px; text-align: right; }
 @keyframes enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 @media (min-width: 760px) { .home { padding-top: 32px; }.discovery-intro { padding-bottom: 34px; }.filter-panel { border-radius: 28px 28px 0 0; }.map-panel { border-radius: 0 0 28px 28px; }.shop-results { border-radius: 28px; } }
 </style>
