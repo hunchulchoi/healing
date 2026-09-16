@@ -141,6 +141,19 @@ describe('geo permission denial (SCR-U-04)', () => {
 });
 
 describe('demo banner + filter restore', () => {
+  it('keeps map and shop discovery at the top of the branded entry screen', () => {
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: HomeView }] });
+    const w = mount(HomeView, {
+      global: { plugins: [router], stubs: { MapView: true, DongFilter: true, InstallHint: true, ShopList: true } },
+    });
+
+    expect(w.find('.discovery-intro').text()).toContain('내 주변 힐링');
+    expect(w.find('.map-area').exists()).toBe(true);
+    expect(w.find('.shop-results').exists()).toBe(true);
+    expect(w.find('.map-area').element.compareDocumentPosition(w.find('.shop-results').element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    w.unmount();
+  });
+
   it('demo banner states virtual data', () => {
     const w = mount(DemoBanner);
     expect(w.text()).toContain('가상 데모');

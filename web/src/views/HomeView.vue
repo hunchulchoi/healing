@@ -57,46 +57,99 @@ function openShop(id: number) {
 </script>
 
 <template>
-  <div class="home">
+  <main class="home">
     <InstallHint />
-    <DongFilter />
-    <p class="result-count" aria-live="polite">
-      {{ store.loading ? '업체를 불러오는 중…' : `공개된 샵 ${store.shops.length}개` }}
-    </p>
-    <div v-if="geoDenied" class="geo-banner" role="alert">
-      위치 권한이 거부되었습니다. 위의 동 버튼으로 지역을 직접 선택하세요.
-    </div>
-    <div v-if="store.error" class="error-banner" role="alert">
-      데이터를 불러오는 중 오류가 발생했습니다.
-      <button class="retry" @click="retryAll">다시 시도</button>
-    </div>
-    <div class="map-area">
-      <MapView :provider="provider" @select="openShop" />
-      <button class="locate" aria-label="현재 위치" @click="locate">⊕</button>
-    </div>
-    <ShopList @select="openShop" />
-  </div>
+    <div class="ambient ambient-one" aria-hidden="true" />
+    <div class="ambient ambient-two" aria-hidden="true" />
+
+    <section class="discovery-shell" aria-label="힐링샵 찾기">
+      <header class="discovery-intro">
+        <a class="brand" href="/" aria-label="힐링맵 홈">
+          <img src="/logo-mark.svg" width="38" height="38" alt="" />
+          <span>힐링맵</span>
+        </a>
+        <p class="eyebrow">LOCAL DISCOVERY</p>
+        <h1>내 주변 힐링,<br><em>지도에서 바로.</em></h1>
+        <p class="intro-copy">동네별 마사지·스파·테라피 샵을 지도와 목록으로 함께 살펴보세요.</p>
+      </header>
+
+      <div class="filter-panel">
+        <p class="filter-label">어느 동을 찾고 계세요?</p>
+        <DongFilter />
+      </div>
+
+      <section class="map-panel" aria-label="지도 탐색">
+        <div class="map-meta">
+          <p class="result-count" aria-live="polite">
+            {{ store.loading ? '업체를 불러오는 중…' : `공개된 샵 ${store.shops.length}개` }}
+          </p>
+          <span>MAP VIEW</span>
+        </div>
+        <div v-if="geoDenied" class="geo-banner" role="alert">
+          위치 권한이 거부되었습니다. 위의 동 버튼으로 지역을 직접 선택하세요.
+        </div>
+        <div v-if="store.error" class="error-banner" role="alert">
+          데이터를 불러오는 중 오류가 발생했습니다.
+          <button class="retry" @click="retryAll">다시 시도</button>
+        </div>
+        <div class="map-area">
+          <MapView :provider="provider" @select="openShop" />
+          <button class="locate" aria-label="현재 위치" @click="locate">⌾</button>
+        </div>
+      </section>
+
+      <section class="shop-results" aria-label="공개된 샵 목록">
+        <div class="results-heading">
+          <p>추천 샵</p>
+          <span>목록에서 골라 상세 정보를 확인하세요</span>
+        </div>
+        <ShopList @select="openShop" />
+      </section>
+    </section>
+  </main>
 </template>
 
 <style scoped>
-.home { display: flex; flex-direction: column; height: 100dvh; max-width: 560px; margin: 0 auto; }
-.result-count { margin: 0; padding: 0 12px 8px; color: #5f6b65; font-size: 13px; }
-.map-area { position: relative; }
+.home { position: relative; min-height: 100dvh; overflow: hidden; padding: 18px 16px 48px; color: #eff4ed; background: #0b110e; }
+.home::before { position: fixed; inset: 0; z-index: 0; content: ''; pointer-events: none; opacity: .035; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.ambient { position: absolute; z-index: 0; width: 360px; height: 360px; border-radius: 50%; filter: blur(72px); pointer-events: none; }
+.ambient-one { top: -180px; right: -150px; background: rgba(101, 169, 126, .22); }
+.ambient-two { top: 420px; left: -240px; background: rgba(57, 116, 82, .16); }
+.discovery-shell { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; }
+.discovery-intro { padding: 2px 4px 28px; animation: enter .7s cubic-bezier(.16, 1, .3, 1) both; }
+.brand { display: inline-flex; align-items: center; gap: 9px; color: #f4f8f2; text-decoration: none; font-weight: 650; letter-spacing: -.04em; font-size: 18px; }
+.brand img { filter: drop-shadow(0 8px 18px rgba(104, 183, 133, .24)); }
+.eyebrow { margin: 34px 0 9px; color: #92cda6; font-size: 10px; font-weight: 700; letter-spacing: .16em; }
+h1 { margin: 0; font-size: clamp(32px, 7vw, 54px); line-height: 1.13; letter-spacing: -.065em; font-weight: 680; word-break: keep-all; }
+h1 em { color: #8ac7a0; font-style: normal; }
+.intro-copy { max-width: 440px; margin: 15px 0 0; color: #a8b3aa; font-size: 14px; line-height: 1.7; word-break: keep-all; }
+.filter-panel, .map-panel, .shop-results { border: 1px solid rgba(229, 245, 232, .11); background: rgba(25, 35, 29, .72); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 24px 70px -32px rgba(0, 0, 0, .75); }
+.filter-panel { padding: 16px 0 10px; border-radius: 24px 24px 0 0; border-bottom: 0; }
+.filter-label { margin: 0 17px 4px; color: #c7d2c8; font-size: 12px; font-weight: 600; }
+.map-panel { overflow: hidden; border-radius: 0 0 24px 24px; }
+.map-meta { display: flex; align-items: center; justify-content: space-between; padding: 13px 17px; }
+.result-count { margin: 0; color: #eff4ed; font-size: 14px; font-weight: 650; letter-spacing: -.02em; }
+.map-meta span { color: #8ca497; font-size: 10px; font-weight: 700; letter-spacing: .12em; }
+.map-area { position: relative; overflow: hidden; border-top: 1px solid rgba(229, 245, 232, .09); }
 .locate {
-  position: absolute; right: 12px; bottom: 12px; z-index: 2;
-  width: 44px; height: 44px; border-radius: 50%; border: 1px solid #ccc;
-  background: #fff; font-size: 20px;
+  position: absolute; right: 14px; bottom: 14px; z-index: 2; width: 46px; height: 46px;
+  border: 1px solid rgba(255,255,255,.18); border-radius: 50%; background: rgba(15, 26, 19, .86);
+  box-shadow: 0 12px 26px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.11); color: #c9ead3; font-size: 25px;
+  transition: transform .45s cubic-bezier(.16, 1, .3, 1), background .45s cubic-bezier(.16, 1, .3, 1);
 }
+.locate:hover { transform: scale(1.06); background: #315c43; }.locate:active { transform: scale(.96); }
 .geo-banner {
-  padding: 8px 12px; background: #fff7ed; color: #9a3412; font-size: 13px;
-  text-align: center;
+  padding: 10px 15px; background: #554521; color: #ffe8a6; font-size: 12px; text-align: center;
 }
 .error-banner {
-  display: flex; align-items: center; justify-content: center; gap: 10px;
-  padding: 10px; background: #fee2e2; color: #991b1b; font-size: 13px;
+  display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px; background: #522e30; color: #ffd3d5; font-size: 12px;
 }
 .retry {
-  padding: 8px 16px; min-height: 44px; border: 1px solid #991b1b; border-radius: 4px;
-  background: #fff; color: #991b1b; font-size: 13px;
+  padding: 7px 13px; min-height: 36px; border: 1px solid rgba(255,255,255,.24); border-radius: 999px; background: transparent; color: inherit; font-size: 12px;
 }
+.shop-results { margin-top: 16px; overflow: hidden; border-radius: 24px; animation: enter .8s .08s cubic-bezier(.16, 1, .3, 1) both; }
+.results-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 18px 18px 13px; }
+.results-heading p { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -.04em; }.results-heading span { color: #91a095; font-size: 11px; text-align: right; }
+@keyframes enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+@media (min-width: 760px) { .home { padding-top: 32px; }.discovery-intro { padding-bottom: 34px; }.filter-panel { border-radius: 28px 28px 0 0; }.map-panel { border-radius: 0 0 28px 28px; }.shop-results { border-radius: 28px; } }
 </style>

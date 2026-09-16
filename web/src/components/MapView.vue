@@ -51,17 +51,16 @@ onBeforeUnmount(() => props.provider?.destroy());
 </template>
 
 <style scoped>
-.map-wrap { position: relative; height: 40vh; min-height: 240px; }
+.map-wrap { position: relative; height: clamp(250px, 44vh, 420px); min-height: 240px; background: #15231a; }
 .map { position: absolute; inset: 0; }
 .map-fallback {
   position: absolute; inset: 0; z-index: 1;
   display: flex; flex-direction: column; gap: 10px;
   align-items: center; justify-content: center;
-  background: #f5f5f5; color: #767676; font-size: 14px;
+  background: radial-gradient(circle at 30% 20%, rgba(103, 170, 127, .2), transparent 32%), linear-gradient(145deg, #1b2b20, #101a14); color: #c4d0c6; font-size: 14px; text-align: center;
 }
-.map-error-icon { font-size: 28px; margin: 0; }
+.map-error-icon { display: grid; width: 44px; height: 44px; margin: 0; place-items: center; border: 1px solid rgba(211,239,219,.2); border-radius: 50%; background: rgba(255,255,255,.05); color: #9bdbaf; font-size: 20px; }
 .map-retry {
-  padding: 10px 20px; min-height: 44px; border: 1px solid #3B7C5F; border-radius: 6px;
-  background: #fff; color: #3B7C5F; font-size: 14px;
+  padding: 10px 18px; min-height: 42px; border: 1px solid rgba(211,239,219,.22); border-radius: 999px; background: #5b9a70; color: #fff; font-size: 13px;
 }
 </style>

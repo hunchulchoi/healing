@@ -22,11 +22,12 @@ const store = useShopsStore();
 </template>
 
 <style scoped>
-.dong-filter { display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px; }
+.dong-filter { display: flex; gap: 7px; overflow-x: auto; padding: 8px 14px 4px; scrollbar-width: none; }
+.dong-filter::-webkit-scrollbar { display: none; }
 button {
-  flex: none; padding: 10px 14px; min-height: 44px;
-  border: 1px solid #ddd; border-radius: 20px;
-  background: #fff; font-size: 13px;
+  flex: none; min-height: 38px; padding: 8px 14px; border: 1px solid rgba(224, 243, 230, .14); border-radius: 999px;
+  background: rgba(255, 255, 255, .035); color: #c0cec3; font-size: 13px; transition: all .45s cubic-bezier(.16, 1, .3, 1);
 }
-button.active { background: #3B7C5F; color: #fff; border-color: #3B7C5F; }
+button:hover { border-color: rgba(155, 211, 173, .42); color: #f1f7f1; }
+button.active { background: #5b9a70; color: #fff; border-color: #7eb794; box-shadow: 0 8px 18px rgba(49, 108, 69, .25); }
 </style>
