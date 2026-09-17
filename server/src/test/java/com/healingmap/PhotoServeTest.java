@@ -104,10 +104,16 @@ class PhotoServeTest extends AbstractIntegrationTest {
                 "SELECT storage_key FROM shop_photos WHERE shop_id=? ORDER BY sort_order LIMIT 1",
                 String.class, shopId);
 
-        mvc.perform(get("/photos/" + key))
+        byte[] body = mvc.perform(get("/photos/" + key))
                 .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.valueOf("image/svg+xml")))
-                .andExpect(header().string("Cache-Control", "public, max-age=86400"));
+                .andExpect(content().contentType(MediaType.IMAGE_JPEG))
+                .andExpect(header().string("Cache-Control", "public, max-age=86400"))
+                .andReturn().getResponse().getContentAsByteArray();
+
+        // JPEG SOI marker — 가상 웰니스 사진(퇴폐 톤 없는 데모 자산)
+        org.assertj.core.api.Assertions.assertThat(body).hasSizeGreaterThan(1000);
+        org.assertj.core.api.Assertions.assertThat(body[0]).isEqualTo((byte) 0xFF);
+        org.assertj.core.api.Assertions.assertThat(body[1]).isEqualTo((byte) 0xD8);
     }
 
     @Test
@@ -122,9 +128,13 @@ class PhotoServeTest extends AbstractIntegrationTest {
                 String.class, b);
 
         byte[] bodyA = mvc.perform(get("/photos/" + keyA))
-                .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.IMAGE_JPEG))
+                .andReturn().getResponse().getContentAsByteArray();
         byte[] bodyB = mvc.perform(get("/photos/" + keyB))
-                .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.IMAGE_JPEG))
+                .andReturn().getResponse().getContentAsByteArray();
 
         org.assertj.core.api.Assertions.assertThat(bodyA).isNotEqualTo(bodyB);
     }

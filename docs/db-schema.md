@@ -36,7 +36,8 @@
 
 ## 가상 seed 규칙
 
-- 상호 `가상*`, 주소 `가상로/가상길`, 전화 `0507-0000-****`, 사진 `seed/placeholder-*`
+- 상호 `가상*`, 주소 `가상로/가상길`, 전화 `0507-0000-****`, 사진 `seed/placeholder-*` / `seed/wellness-*`
+- seed 사진은 `static/demo-wellness/01–06.jpg` 순환 서빙 (밝은 웰니스, 인물·퇴폐 톤 없음) — 상세는 `docs/demo-wellness-images.md`
 - 상태 분포: PUBLISHED 2, PENDING 1, SUSPENDED 1, DRAFT 1
 - 실업소 수집 없음 (납품 문서 §3 준수)
 - seed FK는 id 하드코딩 대신 서브쿼리 사용

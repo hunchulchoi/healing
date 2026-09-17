@@ -46,31 +46,27 @@ public class PhotoServeController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
         // 개발 seed는 실제 업소 사진을 사용하지 않는다. 공개 샵에만 연결된 키를
-        // 정적 안내 이미지로 제공해 상세 화면의 깨진 이미지를 막는다.
+        // 밝은 웰니스 가상 사진(사람·퇴폐 톤 없음)으로 제공해 깨진 이미지를 막는다.
         if (key.matches("seed/(placeholder|wellness)-\\d+-[12]\\.jpg")) {
-            String asset = key.startsWith("seed/wellness-")
-                    ? "static/demo-wellness-placeholder.svg"
-                    : "static/demo-shop-placeholder.svg";
-            Resource placeholder = new ClassPathResource(asset);
-            if (!placeholder.exists()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-            // 샵별 hue-rotate로 동일 플레이스홀더가 반복돼 보이지 않게 변형
-            String svg;
+            java.util.regex.Matcher m = java.util.regex.Pattern
+                    .compile("-(\\d+)-(\\d+)\\.jpg$").matcher(key);
+            int variant = 1;
+            if (m.find()) {
+                long shopId = Long.parseLong(m.group(1));
+                int n = Integer.parseInt(m.group(2));
+                variant = (int) ((shopId * 53L + n * 17L) % 6) + 1;
+            }
+            String asset = String.format("static/demo-wellness/%02d.jpg", variant);
+            Resource photo = new ClassPathResource(asset);
+            if (!photo.exists()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+            byte[] body;
             try {
-                svg = new String(placeholder.getInputStream().readAllBytes(),
-                        java.nio.charset.StandardCharsets.UTF_8);
+                body = photo.getInputStream().readAllBytes();
             } catch (java.io.IOException e) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
             }
-            java.util.regex.Matcher m = java.util.regex.Pattern
-                    .compile("-(\\d+)-(\\d+)\\.jpg$").matcher(key);
-            int hue = m.find()
-                    ? (int) ((Long.parseLong(m.group(1)) * 53 + Long.parseLong(m.group(2)) * 17) % 360)
-                    : 0;
-            byte[] body = svg.replaceFirst("<svg ",
-                    "<svg style=\"filter:hue-rotate(" + hue + "deg)\" ")
-                    .getBytes(java.nio.charset.StandardCharsets.UTF_8);
             return ResponseEntity.ok()
-                    .contentType(MediaType.valueOf("image/svg+xml"))
+                    .contentType(MediaType.IMAGE_JPEG)
                     .contentLength(body.length)
                     .header("Cache-Control", "public, max-age=86400")
                     .body(new org.springframework.core.io.ByteArrayResource(body));
