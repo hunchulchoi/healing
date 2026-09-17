@@ -36,6 +36,8 @@
 - 동 버튼·초기 로드 시 `MapProvider.fitBounds`로 지도 범위를 결과 좌표에 맞춤. 단일 업소는 level 4 + panTo, 0개/무좌표면 현재 뷰 유지
 - 목록에서 벗어난 선택 자동 해제
 - GPS 권한 없이 동 필터·지도 탐색 동작
+- 테마: `theme.ts` auto/light/dark — localStorage + `<html data-theme>`, 우상단 `ThemeToggle`(◐ auto→☾ dark→☀ light 순환). 시스템 다크는 `dark.css`의 prefers-color-scheme 블록이 처리
+- 목록 로딩은 스켈레톤 shimmer 행(4개) — reduced-motion 시 정지, 3초+ 지연 시 느림 안내 유지
 
 ## 테스트
 
