@@ -111,6 +111,25 @@ class PhotoServeTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void servesDistinctPlaceholdersPerShop() throws Exception {
+        Long a = getShopId("가상테라피A");
+        Long b = getShopId("가상스웨디시B");
+        String keyA = jdbc.queryForObject(
+                "SELECT storage_key FROM shop_photos WHERE shop_id=? ORDER BY sort_order LIMIT 1",
+                String.class, a);
+        String keyB = jdbc.queryForObject(
+                "SELECT storage_key FROM shop_photos WHERE shop_id=? ORDER BY sort_order LIMIT 1",
+                String.class, b);
+
+        byte[] bodyA = mvc.perform(get("/photos/" + keyA))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+        byte[] bodyB = mvc.perform(get("/photos/" + keyB))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+
+        org.assertj.core.api.Assertions.assertThat(bodyA).isNotEqualTo(bodyB);
+    }
+
+    @Test
     void blocksPathTraversal() throws Exception {
         // StrictHttpFirewall or our controller rejects path traversal attempts with 400 or 404
         mvc.perform(get("/photos/../pom.xml"))

@@ -17,9 +17,11 @@ let miniMap: MapProvider | null = null;
 
 const DAY_LABELS = ['일', '월', '화', '수', '목', '금', '토'];
 
-// 테스트 번호(0507-0000-****)는 오발신 방지 — tel 링크 대신 텍스트 표시
-const isTestPhone = (p: string) => /^0507-0000-/.test(p);
-const callable = computed(() => !!shop.value?.phone && !isTestPhone(shop.value.phone));
+// 데모 번호(0507-0000-****)도 검수용 CTA 노출 — 실제 업소 번호가 아님은 화면에 표기됨
+const callable = computed(() => !!shop.value?.phone);
+
+const backTarget = computed(() =>
+  store.dongCode ? { path: `/dong/${store.dongCode}` } : { path: '/map' });
 
 const sortedHours = computed(() =>
   shop.value?.hours ? [...shop.value.hours].sort((a, b) => a.dayOfWeek - b.dayOfWeek) : []);
@@ -89,10 +91,7 @@ onBeforeUnmount(() => miniMap?.destroy());
     </div>
     <template v-else-if="shop">
       <nav class="topnav">
-        <RouterLink
-          :to="{ path: '/map', query: store.dongCode ? { dong: store.dongCode } : {} }"
-          class="back-top"
-        >← 목록으로</RouterLink>
+        <RouterLink :to="backTarget" class="back-top">← 목록으로</RouterLink>
       </nav>
       <div class="photos">
         <template v-if="shop.photos.length">
@@ -134,13 +133,16 @@ onBeforeUnmount(() => miniMap?.destroy());
       <div v-if="shop.lat !== null && shop.lng !== null" class="mini-map-wrap">
         <div ref="mapEl" class="mini-map" aria-label="샵 위치 지도" />
         <p class="coord">위치: {{ shop.lat.toFixed(4) }}, {{ shop.lng.toFixed(4) }}</p>
+        <a
+          class="ext-map"
+          :href="`https://map.kakao.com/link/map/${encodeURIComponent(shop.name)},${shop.lat},${shop.lng}`"
+          target="_blank"
+          rel="noopener noreferrer"
+        >카카오맵에서 보기</a>
       </div>
 
       <div class="actions">
-        <RouterLink
-          :to="{ path: '/map', query: store.dongCode ? { dong: store.dongCode } : {} }"
-          class="back"
-        >← 목록으로</RouterLink>
+        <RouterLink :to="backTarget" class="back">← 목록으로</RouterLink>
       </div>
       <!-- 고정 전화 버튼이 하단 콘텐츠를 가리지 않도록 스페이서는 최하단 -->
       <div v-if="callable" class="call-spacer" />
@@ -175,6 +177,7 @@ h1 { font-size: 22px; margin: 12px 0 4px; }
 h2 { font-size: 16px; margin: 20px 0 8px; }
 .intro p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .coord { font-size: 12px; color: #767676; }
+.ext-map { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; color: #3B7C5F; font-size: 14px; font-weight: 600; text-decoration: none; }
 .actions { margin-top: 20px; }
 .back { display: inline-flex; align-items: center; min-height: 44px; color: #3B7C5F; text-decoration: none; }
 .topnav { margin: -4px 0 10px; }

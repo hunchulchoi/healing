@@ -6,6 +6,7 @@ export const useShopsStore = defineStore('shops', {
     regions: [] as Region[],
     shops: [] as ShopListItem[],
     dongCode: undefined as string | undefined,
+    query: '',
     selectedId: null as number | null,
     loading: false,
     slow: false,
@@ -15,6 +16,13 @@ export const useShopsStore = defineStore('shops', {
   getters: {
     selected: (s) => s.shops.find((x) => x.id === s.selectedId) ?? null,
     dongs: (s) => s.regions.filter((r) => r.level === 'dong'),
+    visibleShops: (s) => {
+      const q = s.query.trim().toLowerCase();
+      if (!q) return s.shops;
+      return s.shops.filter((x) =>
+        [x.name, x.dong_name, x.address, x.road_address ?? '']
+          .some((f) => f.toLowerCase().includes(q)));
+    },
   },
   actions: {
     async loadRegions() {

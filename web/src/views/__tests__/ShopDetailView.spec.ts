@@ -67,14 +67,18 @@ describe('ShopDetailView', () => {
     expect(w.find('.back').attributes('href')).toBe('/map');
     expect(w.find('.back-top').exists()).toBe(true);
     expect(w.find('.back-top').attributes('href')).toBe('/map');
+    const ext = w.find('.ext-map');
+    expect(ext.exists()).toBe(true);
+    expect(ext.attributes('href')).toContain('https://map.kakao.com/link/map/');
+    expect(ext.attributes('href')).toContain('37.65');
+    expect(ext.attributes('href')).toContain('126.77');
   });
 
-  it('does not make tel link for test numbers', async () => {
+  it('renders a tel: call CTA even for demo test numbers', async () => {
     const { fetchShop } = await import('../../api');
     vi.mocked(fetchShop).mockResolvedValueOnce({ ...baseShop, phone: '0507-0000-0001' });
     const { w } = await render();
-    expect(w.find('a.call').exists()).toBe(false);
-    expect(w.text()).toContain('0507-0000-0001');
+    expect(w.find('a.call').attributes('href')).toBe('tel:0507-0000-0001');
   });
 
   it('shows not-found for hidden shop and provides back button', async () => {

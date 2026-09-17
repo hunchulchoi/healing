@@ -17,17 +17,28 @@ const geoDenied = ref(false);
 const showIntro = computed(() => route.path !== '/map'); // /map은 집중형 탐색 — 히어로 반복 제거
 
 onMounted(async () => {
-  // URL ?dong= 동 코드 복원 — 개인정보·GPS 좌표는 URL에 저장하지 않음
+  // URL /dong/:code 동 코드 복원 — 개인정보·GPS 좌표는 URL에 저장하지 않음
+  // ?dong= 구 링크는 호환용으로만 읽는다
+  const code = route.params.code;
   const q = route.query.dong;
-  if (typeof q === 'string' && q !== store.dongCode) store.dongCode = q;
+  if (typeof code === 'string' && code !== store.dongCode) store.dongCode = code;
+  else if (typeof q === 'string' && q !== store.dongCode) store.dongCode = q;
   const key = import.meta.env.VITE_KAKAO_MAP_KEY;
   if (key) provider.value = new KakaoMapProvider(key); // 키 없으면 목록 단독(SCR-U-05)
   await Promise.all([store.loadRegions(), store.loadShops()]);
 });
 
-// 필터 변경 → URL 쿼리 동기화(뒤로가기·공유 시 복원)
+// 필터 변경 → URL 경로 동기화(/dong/:code, 뒤로가기·공유 시 복원)
 watch(() => store.dongCode, (code) => {
-  router.replace({ query: code ? { dong: code } : {} });
+  const base = route.path === '/' ? '/' : '/map';
+  const target = code ? `/dong/${code}` : base;
+  if (router.currentRoute.value.path !== target) router.replace(target);
+});
+
+// 뒤로가기·직접 경로 이동 시 라우트 파라미터 → 스토어 동기화
+watch(() => route.params.code, (code) => {
+  const next = typeof code === 'string' ? code : undefined;
+  if (next !== store.dongCode) store.setDong(next);
 });
 
 function locate() {
@@ -76,13 +87,22 @@ function openShop(id: number) {
 
       <div class="filter-panel">
         <p class="filter-label">어느 동을 찾고 계세요?</p>
+        <div class="search-row">
+          <input
+            v-model="store.query"
+            class="shop-search"
+            type="search"
+            placeholder="동 이름이나 샵 이름으로 검색"
+            aria-label="동·샵 검색"
+          />
+        </div>
         <DongFilter />
       </div>
 
       <section class="map-panel" aria-label="지도 탐색">
         <div class="map-meta">
           <p class="result-count" aria-live="polite">
-            {{ store.loading ? '업체를 불러오는 중…' : `공개된 샵 ${store.shops.length}개` }}
+            {{ store.loading ? '업체를 불러오는 중…' : `공개된 샵 ${store.visibleShops.length}개` }}
           </p>
           <span>MAP VIEW</span>
         </div>
@@ -126,6 +146,14 @@ h1 em { color: #4e9564; font-style: normal; }.intro-copy { max-width: 440px; mar
 .filter-panel, .map-panel, .shop-results { border: 1px solid rgba(51, 91, 62, .14); background: rgba(255, 255, 252, .76); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 24px 70px -32px rgba(65, 79, 57, .25); }
 .filter-panel { padding: 16px 0 10px; border-radius: 24px 24px 0 0; border-bottom: 0; }
 .filter-label { margin: 0 17px 4px; color: #53665a; font-size: 12px; font-weight: 600; }
+.search-row { padding: 4px 14px 8px; }
+.shop-search {
+  width: 100%; box-sizing: border-box; min-height: 44px; padding: 9px 14px;
+  border: 1px solid rgba(51, 91, 62, .3); border-radius: 12px; background: rgba(255, 255, 255, .72);
+  color: #20382b; font-size: 14px;
+}
+.shop-search::placeholder { color: #7e8f83; }
+.shop-search:focus { outline: 2px solid rgba(91, 154, 112, .55); outline-offset: 1px; }
 .map-panel { overflow: hidden; border-radius: 0 0 24px 24px; }
 .map-meta { display: flex; align-items: center; justify-content: space-between; padding: 13px 17px; }
 .result-count { margin: 0; color: #294534; font-size: 14px; font-weight: 650; letter-spacing: -.02em; }

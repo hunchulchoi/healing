@@ -53,10 +53,27 @@ public class PhotoServeController {
                     : "static/demo-shop-placeholder.svg";
             Resource placeholder = new ClassPathResource(asset);
             if (!placeholder.exists()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+            // 샵별 hue-rotate로 동일 플레이스홀더가 반복돼 보이지 않게 변형
+            String svg;
+            try {
+                svg = new String(placeholder.getInputStream().readAllBytes(),
+                        java.nio.charset.StandardCharsets.UTF_8);
+            } catch (java.io.IOException e) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+            }
+            java.util.regex.Matcher m = java.util.regex.Pattern
+                    .compile("-(\\d+)-(\\d+)\\.jpg$").matcher(key);
+            int hue = m.find()
+                    ? (int) ((Long.parseLong(m.group(1)) * 53 + Long.parseLong(m.group(2)) * 17) % 360)
+                    : 0;
+            byte[] body = svg.replaceFirst("<svg ",
+                    "<svg style=\"filter:hue-rotate(" + hue + "deg)\" ")
+                    .getBytes(java.nio.charset.StandardCharsets.UTF_8);
             return ResponseEntity.ok()
                     .contentType(MediaType.valueOf("image/svg+xml"))
+                    .contentLength(body.length)
                     .header("Cache-Control", "public, max-age=86400")
-                    .body(placeholder);
+                    .body(new org.springframework.core.io.ByteArrayResource(body));
         }
         if (!Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS)) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();

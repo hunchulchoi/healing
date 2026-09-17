@@ -170,17 +170,62 @@ describe('demo banner + filter restore', () => {
     expect(w.text()).toContain('가상 데모');
   });
 
-  it('restores dong filter from ?dong= query', async () => {
+  it('restores dong filter from /dong/:code path', async () => {
     const router = createRouter({
       history: createMemoryHistory(),
-      routes: [{ path: '/', component: HomeView }],
+      routes: [
+        { path: '/', component: HomeView },
+        { path: '/map', component: HomeView },
+        { path: '/dong/:code', component: HomeView },
+      ],
     });
-    router.push('/?dong=41281110');
+    router.push('/dong/41281110');
     await router.isReady();
     const w = mount(HomeView, { global: { plugins: [router], stubs: { MapView: true } } });
     await flushPromises();
     const store = useShopsStore();
     expect(store.dongCode).toBe('41281110');
+    w.unmount();
+  });
+
+  it('navigates to /dong/:code when a dong chip is selected', async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/', component: HomeView },
+        { path: '/map', component: HomeView },
+        { path: '/dong/:code', component: HomeView },
+      ],
+    });
+    router.push('/map');
+    await router.isReady();
+    const w = mount(HomeView, { global: { plugins: [router], stubs: { MapView: true } } });
+    await flushPromises();
+    const store = useShopsStore();
+    await store.setDong('41461700');
+    await flushPromises();
+    expect(router.currentRoute.value.path).toBe('/dong/41461700');
+    w.unmount();
+  });
+
+  it('search input narrows the list by name/dong', async () => {
+    setActivePinia(createPinia());
+    const { fetchShops } = await import('../../api');
+    vi.mocked(fetchShops).mockResolvedValueOnce([
+      { id: 1, name: '가상테라피A', lat: null, lng: null, address: 'a', phone: '0507-1', dong_code: '1', dong_name: '마두동' },
+      { id: 2, name: '가상스웨디시B', lat: null, lng: null, address: 'b', phone: '0507-2', dong_code: '2', dong_name: '금촌동' },
+    ]);
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: HomeView }] });
+    router.push('/');
+    await router.isReady();
+    const w = mount(HomeView, { global: { plugins: [router], stubs: { MapView: true, DongFilter: true, InstallHint: true } } });
+    const input = w.find('.shop-search');
+    expect(input.exists()).toBe(true);
+    await input.setValue('테라피');
+    await flushPromises();
+    expect(w.findAll('.shop-item').length).toBe(1);
+    expect(w.text()).toContain('가상테라피A');
+    expect(w.text()).not.toContain('가상스웨디시B');
     w.unmount();
   });
 

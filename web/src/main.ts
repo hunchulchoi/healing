@@ -13,6 +13,7 @@ const router = createRouter({
     { path: '/', component: HomeView },
     { path: '/map', component: HomeView },
     { path: '/intro', component: LandingView },
+    { path: '/dong/:code', component: HomeView },
     { path: '/shops/:id', component: ShopDetailView },
   ],
 });

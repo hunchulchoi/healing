@@ -13,7 +13,7 @@ function selectShop(id: number) {
 <template>
   <ul class="shop-list" aria-live="polite" aria-label="샵 목록">
     <li
-      v-for="s in store.shops"
+      v-for="s in store.visibleShops"
       :key="s.id"
       class="shop-item"
       :class="{ selected: s.id === store.selectedId }"
@@ -31,10 +31,16 @@ function selectShop(id: number) {
       불러오는 중…
       <p v-if="store.slow" class="slow">네트워크가 느립니다. 잠시만 기다려 주세요.</p>
     </li>
-    <li v-else-if="!store.error && store.shops.length === 0" class="state empty">
+    <li v-else-if="!store.error && store.visibleShops.length === 0" class="state empty">
       <p class="empty-icon" aria-hidden="true">🔍</p>
-      <p>선택한 지역에 공개된 샵이 없습니다.</p>
-      <p class="hint">다른 동을 선택해 보세요.</p>
+      <template v-if="store.query.trim()">
+        <p>검색 결과가 없습니다.</p>
+        <p class="hint">다른 검색어나 동을 선택해 보세요.</p>
+      </template>
+      <template v-else>
+        <p>선택한 지역에 공개된 샵이 없습니다.</p>
+        <p class="hint">다른 동을 선택해 보세요.</p>
+      </template>
       <button v-if="store.dongCode" class="reset-filter" @click="store.setDong(undefined)">
         전체 지역 보기
       </button>

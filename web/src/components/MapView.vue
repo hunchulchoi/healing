@@ -24,8 +24,8 @@ async function mountMap() {
       store.select(id);
       emit('select', id);
     });
-    props.provider.setMarkers(store.shops);
-    props.provider.fitBounds(store.shops);
+    props.provider.setMarkers(store.visibleShops);
+    props.provider.fitBounds(store.visibleShops);
   } catch {
     failed.value = true;
   }
@@ -35,7 +35,7 @@ onMounted(mountMap);
 // provider는 부모에서 비동기 생성 — 자식 onMounted 시점엔 null일 수 있어 변경 감시
 watch(() => props.provider, (p) => { if (p) mountMap(); });
 
-watch(() => store.shops, (shops) => {
+watch(() => store.visibleShops, (shops) => {
   if (failed.value) return;
   props.provider?.setMarkers(shops);
   props.provider?.fitBounds(shops); // 동 필터 변경 시 지도 범위를 결과에 맞춤
