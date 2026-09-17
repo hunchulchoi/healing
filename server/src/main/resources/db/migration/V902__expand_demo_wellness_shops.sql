@@ -81,7 +81,11 @@ BEGIN
   SELECT s.id,
          'seed/wellness-' || s.id || '-' || g.n || '.jpg',
          '가상 웰니스 공간 이미지 ' || g.n,
-         'image/jpeg', 102400, g.n = 1, g.n
+         'image/jpeg', 102400,
+         g.n = 1 AND NOT EXISTS (
+           SELECT 1 FROM shop_photos p2 WHERE p2.shop_id = s.id AND p2.is_primary
+         ),
+         g.n
   FROM shops s
   CROSS JOIN generate_series(1, 2) g(n)
   WHERE (s.created_by = demo_admin OR s.phone LIKE '0507-0000-%')

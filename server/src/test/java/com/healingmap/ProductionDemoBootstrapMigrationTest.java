@@ -48,6 +48,12 @@ class ProductionDemoBootstrapMigrationTest {
             result.next();
             assertThat(result.getInt(1)).isEqualTo(60);
 
+            result = statement.executeQuery(
+                    "SELECT COUNT(*) FROM (" +
+                    "SELECT shop_id FROM shop_photos WHERE is_primary GROUP BY shop_id HAVING COUNT(*) > 1) d");
+            result.next();
+            assertThat(result.getInt(1)).isEqualTo(0);
+
             result = statement.executeQuery("SELECT is_active FROM admin_users WHERE username='demo-seed'");
             result.next();
             assertThat(result.getBoolean(1)).isFalse();
