@@ -47,8 +47,11 @@ public class PhotoServeController {
         }
         // 개발 seed는 실제 업소 사진을 사용하지 않는다. 공개 샵에만 연결된 키를
         // 정적 안내 이미지로 제공해 상세 화면의 깨진 이미지를 막는다.
-        if (key.matches("seed/placeholder-\\d+-[12]\\.jpg")) {
-            Resource placeholder = new ClassPathResource("static/demo-shop-placeholder.svg");
+        if (key.matches("seed/(placeholder|wellness)-\\d+-[12]\\.jpg")) {
+            String asset = key.startsWith("seed/wellness-")
+                    ? "static/demo-wellness-placeholder.svg"
+                    : "static/demo-shop-placeholder.svg";
+            Resource placeholder = new ClassPathResource(asset);
             if (!placeholder.exists()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
             return ResponseEntity.ok()
                     .contentType(MediaType.valueOf("image/svg+xml"))

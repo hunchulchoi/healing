@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" role="img" aria-labelledby="title desc">
+  <title id="title">가상 웰니스 공간 이미지</title>
+  <desc id="desc">식물과 따뜻한 조명이 있는 가상 웰니스 공간입니다.</desc>
+  <defs>
+    <linearGradient id="wall" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#f4eee2"/><stop offset="1" stop-color="#d9e4d2"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="480" fill="url(#wall)"/>
+  <rect y="332" width="800" height="148" fill="#c39b74" opacity=".35"/>
+  <circle cx="158" cy="145" r="62" fill="#9cbc91" opacity=".7"/>
+  <path d="M158 278c-10-72 5-121 45-169M158 278c12-57-13-95-43-122M158 278c-2-47 26-75 62-93" fill="none" stroke="#5d825d" stroke-width="12" stroke-linecap="round"/>
+  <rect x="286" y="262" width="330" height="74" rx="24" fill="#f7f4eb" opacity=".9"/>
+  <rect x="326" y="224" width="250" height="55" rx="26" fill="#ead7bd"/>
+  <circle cx="675" cy="124" r="48" fill="#f2c779" opacity=".65"/>
+  <text x="400" y="410" text-anchor="middle" fill="#49634c" font-family="sans-serif" font-size="25">가상 웰니스 공간</text>
+</svg>

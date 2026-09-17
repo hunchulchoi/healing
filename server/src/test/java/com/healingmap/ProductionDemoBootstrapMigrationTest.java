@@ -17,7 +17,7 @@ class ProductionDemoBootstrapMigrationTest {
     static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16-alpine");
 
     @Test
-    void migrationOnlyBootstrapsTheFiveFakeDemoShops() throws Exception {
+    void migrationBootstrapsSixPublishedFakeWellnessShopsPerVisibleDong() throws Exception {
         Flyway.configure()
                 .dataSource(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword())
                 .locations("classpath:db/migration")
@@ -31,9 +31,22 @@ class ProductionDemoBootstrapMigrationTest {
                     "SELECT COUNT(*), COUNT(*) FILTER (WHERE status='PUBLISHED'), " +
                     "COUNT(*) FILTER (WHERE approved_by IS NOT NULL AND approved_at IS NOT NULL) FROM shops");
             result.next();
-            assertThat(result.getInt(1)).isEqualTo(5);
-            assertThat(result.getInt(2)).isEqualTo(2);
-            assertThat(result.getInt(3)).isEqualTo(2);
+            assertThat(result.getInt(1)).isEqualTo(33);
+            assertThat(result.getInt(2)).isEqualTo(30);
+            assertThat(result.getInt(3)).isEqualTo(30);
+
+            result = statement.executeQuery(
+                    "SELECT MIN(shop_count), MAX(shop_count) FROM (" +
+                    "SELECT r.code, COUNT(*) AS shop_count FROM shops s JOIN regions r ON r.id=s.region_id " +
+                    "WHERE s.status='PUBLISHED' GROUP BY r.code) counts");
+            result.next();
+            assertThat(result.getInt(1)).isEqualTo(6);
+            assertThat(result.getInt(2)).isEqualTo(6);
+
+            result = statement.executeQuery(
+                    "SELECT COUNT(*) FROM shop_photos WHERE storage_key LIKE 'seed/wellness-%'");
+            result.next();
+            assertThat(result.getInt(1)).isEqualTo(60);
 
             result = statement.executeQuery("SELECT is_active FROM admin_users WHERE username='demo-seed'");
             result.next();

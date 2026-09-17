@@ -9,9 +9,9 @@ const store = useShopsStore();
 const el = ref<HTMLElement>();
 const failed = ref(false);
 const demoShops = [
-  { name: '가상테라피A', phone: '0507-0000-0001', position: 'pin-one' },
-  { name: '가상스웨디시B', phone: '0507-0000-0002', position: 'pin-two' },
-  { name: '가상아로마C', phone: '0507-0000-0003', position: 'pin-three' },
+  { name: '마음정원 웰니스', phone: '0507-0000-0001', position: 'pin-one' },
+  { name: '온결 휴식공간', phone: '0507-0000-0002', position: 'pin-two' },
+  { name: '숨결 아로마룸', phone: '0507-0000-0003', position: 'pin-three' },
 ];
 
 async function mountMap() {

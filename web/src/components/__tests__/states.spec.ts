@@ -83,7 +83,7 @@ describe('map failure retry (SCR-U-05)', () => {
       props: { provider: null },
       global: { plugins: [createPinia()] },
     });
-    expect(w.find('.demo-map').text()).toContain('가상테라피A');
+    expect(w.find('.demo-map').text()).toContain('마음정원 웰니스');
     expect(w.find('.demo-map').text()).toContain('0507-0000-0001');
     expect(w.find('.demo-map').text()).toContain('가상 데모 지도');
   });
