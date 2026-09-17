@@ -65,6 +65,8 @@ describe('ShopDetailView', () => {
     expect(w.findAll('.photo').length).toBe(2);
     expect(w.find('a.call').attributes('href')).toBe('tel:02-1234-5678');
     expect(w.find('.back').attributes('href')).toBe('/map');
+    expect(w.find('.back-top').exists()).toBe(true);
+    expect(w.find('.back-top').attributes('href')).toBe('/map');
   });
 
   it('does not make tel link for test numbers', async () => {

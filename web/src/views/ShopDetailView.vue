@@ -88,6 +88,12 @@ onBeforeUnmount(() => miniMap?.destroy());
       <RouterLink to="/map" class="back-btn">← 목록으로</RouterLink>
     </div>
     <template v-else-if="shop">
+      <nav class="topnav">
+        <RouterLink
+          :to="{ path: '/map', query: store.dongCode ? { dong: store.dongCode } : {} }"
+          class="back-top"
+        >← 목록으로</RouterLink>
+      </nav>
       <div class="photos">
         <template v-if="shop.photos.length">
           <img
@@ -171,6 +177,8 @@ h2 { font-size: 16px; margin: 20px 0 8px; }
 .coord { font-size: 12px; color: #767676; }
 .actions { margin-top: 20px; }
 .back { display: inline-flex; align-items: center; min-height: 44px; color: #3B7C5F; text-decoration: none; }
+.topnav { margin: -4px 0 10px; }
+.back-top { display: inline-flex; align-items: center; min-height: 44px; color: #3B7C5F; text-decoration: none; font-size: 14px; font-weight: 600; }
 .state-msg { padding: 40px 0; text-align: center; color: #767676; }
 .retry-btn {
   margin-top: 10px; padding: 10px 20px; min-height: 44px;

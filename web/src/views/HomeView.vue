@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import DongFilter from '../components/DongFilter.vue';
 import InstallHint from '../components/InstallHint.vue';
@@ -14,6 +14,7 @@ const route = useRoute();
 const router = useRouter();
 const provider = ref<MapProvider | null>(null);
 const geoDenied = ref(false);
+const showIntro = computed(() => route.path !== '/map'); // /map은 집중형 탐색 — 히어로 반복 제거
 
 onMounted(async () => {
   // URL ?dong= 동 코드 복원 — 개인정보·GPS 좌표는 URL에 저장하지 않음
@@ -63,7 +64,7 @@ function openShop(id: number) {
     <div class="ambient ambient-two" aria-hidden="true" />
 
     <section class="discovery-shell" aria-label="힐링샵 찾기">
-      <header class="discovery-intro">
+      <header v-if="showIntro" class="discovery-intro">
         <a class="brand" href="/" aria-label="힐링맵 홈">
           <img src="/logo-mark.svg" width="38" height="38" alt="" />
           <span>힐링맵</span>
@@ -100,7 +101,7 @@ function openShop(id: number) {
 
       <section class="shop-results" aria-label="공개된 샵 목록">
         <div class="results-heading">
-          <p>추천 샵</p>
+          <p>샵 목록</p>
           <span>목록에서 골라 상세 정보를 확인하세요</span>
         </div>
         <ShopList @select="openShop" />
@@ -127,7 +128,7 @@ h1 em { color: #4e9564; font-style: normal; }.intro-copy { max-width: 440px; mar
 .filter-label { margin: 0 17px 4px; color: #53665a; font-size: 12px; font-weight: 600; }
 .map-panel { overflow: hidden; border-radius: 0 0 24px 24px; }
 .map-meta { display: flex; align-items: center; justify-content: space-between; padding: 13px 17px; }
-.result-count { margin: 0; color: #eff4ed; font-size: 14px; font-weight: 650; letter-spacing: -.02em; }
+.result-count { margin: 0; color: #294534; font-size: 14px; font-weight: 650; letter-spacing: -.02em; }
 .map-meta span { color: #73917b; font-size: 10px; font-weight: 700; letter-spacing: .12em; }.map-area { position: relative; overflow: hidden; border-top: 1px solid rgba(51, 91, 62, .11); }
 .locate {
   position: absolute; right: 14px; bottom: 14px; z-index: 2; width: 46px; height: 46px;

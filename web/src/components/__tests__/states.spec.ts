@@ -184,6 +184,37 @@ describe('demo banner + filter restore', () => {
     w.unmount();
   });
 
+  it('uses neutral "샵 목록" heading instead of recommendation copy', async () => {
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: HomeView }] });
+    router.push('/');
+    await router.isReady();
+    const w = mount(HomeView, { global: { plugins: [router], stubs: { MapView: true, DongFilter: true, InstallHint: true, ShopList: true } } });
+    expect(w.find('.results-heading').text()).toContain('샵 목록');
+    expect(w.find('.results-heading').text()).not.toContain('추천');
+    w.unmount();
+  });
+
+  it('hides the landing hero on /map but keeps it on /', async () => {
+    const routes = [
+      { path: '/', component: HomeView },
+      { path: '/map', component: HomeView },
+    ];
+    const router = createRouter({ history: createMemoryHistory(), routes });
+    router.push('/');
+    await router.isReady();
+    const home = mount(HomeView, { global: { plugins: [router], stubs: { MapView: true, DongFilter: true, InstallHint: true, ShopList: true } } });
+    expect(home.find('.discovery-intro').exists()).toBe(true);
+    home.unmount();
+
+    const router2 = createRouter({ history: createMemoryHistory(), routes });
+    router2.push('/map');
+    await router2.isReady();
+    const map = mount(HomeView, { global: { plugins: [router2], stubs: { MapView: true, DongFilter: true, InstallHint: true, ShopList: true } } });
+    expect(map.find('.discovery-intro').exists()).toBe(false);
+    expect(map.find('.filter-panel').exists()).toBe(true);
+    map.unmount();
+  });
+
   it('shows the current result count for the selected map/list dataset', () => {
     const store = useShopsStore();
     store.shops = [

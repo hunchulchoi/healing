@@ -25,9 +25,9 @@ const store = useShopsStore();
 .dong-filter { display: flex; gap: 7px; overflow-x: auto; padding: 8px 14px 4px; scrollbar-width: none; }
 .dong-filter::-webkit-scrollbar { display: none; }
 button {
-  flex: none; min-height: 38px; padding: 8px 14px; border: 1px solid rgba(224, 243, 230, .14); border-radius: 999px;
-  background: rgba(255, 255, 255, .035); color: #c0cec3; font-size: 13px; transition: all .45s cubic-bezier(.16, 1, .3, 1);
+  flex: none; min-height: 44px; padding: 8px 16px; border: 1px solid rgba(51, 91, 62, .28); border-radius: 999px;
+  background: rgba(255, 255, 255, .55); color: #3c5344; font-size: 13px; font-weight: 600; transition: all .45s cubic-bezier(.16, 1, .3, 1);
 }
-button:hover { border-color: rgba(155, 211, 173, .42); color: #f1f7f1; }
+button:hover { border-color: rgba(79, 141, 97, .6); color: #20382b; }
 button.active { background: #5b9a70; color: #fff; border-color: #7eb794; box-shadow: 0 8px 18px rgba(49, 108, 69, .25); }
 </style>
