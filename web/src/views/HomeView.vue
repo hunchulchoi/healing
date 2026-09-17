@@ -131,7 +131,7 @@ function openShop(id: number) {
 </template>
 
 <style scoped>
-.home { position: relative; min-height: 100dvh; overflow: hidden; padding: 18px 16px 48px; color: #20382b; background: #f5f1e8; }
+.home { position: relative; min-height: 100dvh; overflow: hidden; overflow: clip; padding: 18px 16px 48px; color: #20382b; background: #f5f1e8; }
 .home::before { position: fixed; inset: 0; z-index: 0; content: ''; pointer-events: none; opacity: .03; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 .ambient { position: absolute; z-index: 0; width: 360px; height: 360px; border-radius: 50%; filter: blur(72px); pointer-events: none; }
 .ambient-one { top: -180px; right: -150px; background: rgba(130, 185, 141, .28); }
@@ -144,7 +144,12 @@ function openShop(id: number) {
 h1 { margin: 0; font-size: clamp(32px, 7vw, 54px); line-height: 1.13; letter-spacing: -.065em; font-weight: 680; word-break: keep-all; }
 h1 em { color: #4e9564; font-style: normal; }.intro-copy { max-width: 440px; margin: 15px 0 0; color: #627468; font-size: 14px; line-height: 1.7; word-break: keep-all; }
 .filter-panel, .map-panel, .shop-results { border: 1px solid rgba(51, 91, 62, .14); background: rgba(255, 255, 252, .76); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 24px 70px -32px rgba(65, 79, 57, .25); }
-.filter-panel { padding: 16px 0 10px; border-radius: 24px 24px 0 0; border-bottom: 0; }
+.filter-panel {
+  position: sticky; top: 0; z-index: 30; padding: 16px 0 10px;
+  border-radius: 24px 24px 0 0; border-bottom: 0;
+  background: rgba(255, 255, 252, .88);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
 .filter-label { margin: 0 17px 4px; color: #53665a; font-size: 12px; font-weight: 600; }
 .search-row { padding: 4px 14px 8px; }
 .shop-search {

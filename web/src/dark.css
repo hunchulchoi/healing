@@ -18,6 +18,7 @@ html[data-theme="dark"] .home .shop-results {
   border-color: rgba(140, 180, 150, .16);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 24px 70px -32px rgba(0, 0, 0, .6);
 }
+html[data-theme="dark"] .home .filter-panel { background: rgba(23, 33, 25, .9); }
 
 html[data-theme="dark"] .home .result-count { color: #dcebdd; }
 html[data-theme="dark"] .home .map-meta span { color: #7f9a86; }
@@ -95,6 +96,7 @@ html[data-theme="dark"] a { color: #8fc7a2; }
     border-color: rgba(140, 180, 150, .16);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 24px 70px -32px rgba(0, 0, 0, .6);
   }
+  html:not([data-theme="light"]) .home .filter-panel { background: rgba(23, 33, 25, .9); }
   html:not([data-theme="light"]) .home .result-count { color: #dcebdd; }
   html:not([data-theme="light"]) .home .map-meta span { color: #7f9a86; }
   html:not([data-theme="light"]) .home .map-area { border-top-color: rgba(140, 180, 150, .14); }
