@@ -38,6 +38,21 @@ export class KakaoMapProvider implements MapProvider {
     }
   }
 
+  fitBounds(shops: ShopListItem[]): void {
+    if (!this.map) return;
+    const kakao = window.kakao;
+    const pts = shops.filter((s) => s.lat != null && s.lng != null);
+    if (pts.length === 0) return;
+    if (pts.length === 1) {
+      this.map.setLevel(4);
+      this.map.panTo(new kakao.maps.LatLng(pts[0].lat, pts[0].lng));
+      return;
+    }
+    const bounds = new kakao.maps.LatLngBounds();
+    pts.forEach((s) => bounds.extend(new kakao.maps.LatLng(s.lat, s.lng)));
+    this.map.setBounds(bounds, 48, 48, 48, 48);
+  }
+
   focus(shopId: number): void {
     const marker = this.markers.get(shopId);
     if (!marker || !this.map) return;

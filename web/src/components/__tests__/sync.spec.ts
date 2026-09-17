@@ -29,6 +29,7 @@ function fakeProvider(): MapProvider & { calls: string[]; emitSelect: (id: numbe
     emitSelect: (id) => onSelect(id),
     async mount() { calls.push('mount'); },
     setMarkers(shops) { calls.push('setMarkers:' + shops.length); },
+    fitBounds(shops) { calls.push('fitBounds:' + shops.length); },
     focus(id) { calls.push('focus:' + id); },
     onMarkerSelect(cb) { onSelect = cb; },
     destroy() { calls.push('destroy'); },
@@ -90,5 +91,20 @@ describe('map-list sync', () => {
     await store.loadShops();
     await new Promise(r => setTimeout(r));
     expect(provider.calls).toContain('setMarkers:2');
+  });
+
+  it('refits map bounds when the dong filter changes the shop set', async () => {
+    setActivePinia(createPinia());
+    const store = useShopsStore();
+    const provider = fakeProvider();
+    mount(MapView, { props: { provider } });
+    await store.loadShops();
+    await new Promise(r => setTimeout(r));
+    provider.calls.length = 0;
+
+    await store.setDong('41281110');
+    await new Promise(r => setTimeout(r));
+    expect(provider.calls).toContain('setMarkers:2');
+    expect(provider.calls).toContain('fitBounds:2');
   });
 });

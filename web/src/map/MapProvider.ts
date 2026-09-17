@@ -5,6 +5,7 @@ import type { ShopListItem } from '../api';
 export interface MapProvider {
   mount(el: HTMLElement): Promise<void>;
   setMarkers(shops: ShopListItem[]): void;
+  fitBounds(shops: ShopListItem[]): void;
   focus(shopId: number): void;
   onMarkerSelect(cb: (shopId: number) => void): void;
   destroy(): void;

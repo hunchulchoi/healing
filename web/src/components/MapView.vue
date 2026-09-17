@@ -25,6 +25,7 @@ async function mountMap() {
       emit('select', id);
     });
     props.provider.setMarkers(store.shops);
+    props.provider.fitBounds(store.shops);
   } catch {
     failed.value = true;
   }
@@ -35,7 +36,9 @@ onMounted(mountMap);
 watch(() => props.provider, (p) => { if (p) mountMap(); });
 
 watch(() => store.shops, (shops) => {
-  if (!failed.value) props.provider?.setMarkers(shops);
+  if (failed.value) return;
+  props.provider?.setMarkers(shops);
+  props.provider?.fitBounds(shops); // 동 필터 변경 시 지도 범위를 결과에 맞춤
 });
 watch(() => store.selectedId, (id) => {
   if (id != null && !failed.value) props.provider?.focus(id);

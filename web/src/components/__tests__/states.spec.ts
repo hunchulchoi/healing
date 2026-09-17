@@ -21,6 +21,7 @@ function fakeProvider(overrides: Partial<MapProvider> = {}): MapProvider {
   return {
     mount: vi.fn(async () => {}),
     setMarkers: vi.fn(),
+    fitBounds: vi.fn(),
     focus: vi.fn(),
     onMarkerSelect: vi.fn(),
     destroy: vi.fn(),
