@@ -75,3 +75,26 @@
 - `ProdConfigValidatorTest` 8개: prod/staging 필수값·secure·clean-disabled·photo-dir 누락/상대경로 위반 시 fail-fast.
 - `AuditMaskingTest` 5개: 비밀키 전체 마스킹·중첩 PII 필드·임의 깊이/대소문자·비하이픈 번호.
 - 서버 전체 green (Testcontainers PostgreSQL 16).
+
+## 8. 백업·복구·롤백 (2026-09-17 리허설 완료)
+
+### 백업
+```bash
+ssh choi.ncloud 'docker exec postgres pg_dump -U healing -d healing -Fc -f /tmp/healing-backup.dump \
+  && docker cp postgres:/tmp/healing-backup.dump ~/backups/healing/healing-$(date +%Y%m%d).dump'
+```
+- 보관 위치: `choi.ncloud:~/backups/healing/` (컨테이너 /tmp는 비영속 — 반드시 docker cp로 호스트 인출)
+- 사진 데이터: `healing_photos_data` 볼륨 — `docker run --rm -v healing_photos_data:/d -v ~/backups/healing:/b alpine tar czf /b/photos-$(date +%Y%m%d).tgz -C /d .`
+
+### 복구 (리허설 검증됨 — shops 33 / regions 10 / photos 64 / flyway 3 성공)
+```bash
+ssh choi.ncloud 'docker exec postgres psql -U postgres -c "CREATE DATABASE healing_restore OWNER healing;" \
+  && docker exec postgres pg_restore -U postgres -d healing_restore --no-owner /tmp/healing-backup.dump'
+```
+- `healing` 계정은 CREATEDB 없음 → postgres 슈퍼유저로 CREATE/RESTORE 수행
+- 복원 후 카운트 대조: shops·regions·shop_photos·flyway_schema_history
+
+### 롤백
+- 이미지는 동일 태그(`healing-server`/`healing-web`)로 덮어써 이전 이미지 미보관 → 롤백은 `git revert` 또는 이전 커밋 checkout 후 재빌드:
+  `cd /tmp/healing-fix && git checkout <이전커밋> && docker compose -p healing build server web && docker compose -p healing up -d`
+- DB 마이그레이션 롤백: Flyway는 down-migration 없음 → 덤프 복원이 유일한 DB 롤백 수단. 스키마 변경 배포 전 덤프 필수.
