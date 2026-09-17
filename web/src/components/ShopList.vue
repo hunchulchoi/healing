@@ -27,8 +27,11 @@ function selectShop(id: number) {
         <span class="phone">{{ s.phone }}</span>
       </RouterLink>
     </li>
-    <li v-if="store.loading" class="state">
-      불러오는 중…
+    <li v-if="store.loading" class="state loading-state" aria-label="불러오는 중">
+      <div v-for="i in 4" :key="i" class="skel-item" aria-hidden="true">
+        <span class="skel-line w60" /><span class="skel-line w80" />
+      </div>
+      <p class="skel-note">불러오는 중…</p>
       <p v-if="store.slow" class="slow">네트워크가 느립니다. 잠시만 기다려 주세요.</p>
     </li>
     <li v-else-if="!store.error && store.visibleShops.length === 0" class="state empty">
@@ -56,6 +59,16 @@ function selectShop(id: number) {
 .addr, .phone { display: block; font-size: 12px; color: #6b7e70; }.addr { grid-column: 1; }.phone { grid-column: 1; color: #548063; }.state { padding: 28px 24px; text-align: center; color: #6d7d71; }
 .empty-icon { font-size: 28px; margin: 0 0 6px; }
 .hint { font-size: 12px; color: #839087; margin: 4px 0 0; }.slow { font-size: 12px; color: #e7c880; margin-top: 6px; }
+.skel-item { display: grid; gap: 7px; padding: 8px 4px; }
+.skel-line {
+  display: block; height: 13px; border-radius: 7px;
+  background: linear-gradient(90deg, rgba(90, 120, 98, .12) 25%, rgba(90, 120, 98, .26) 50%, rgba(90, 120, 98, .12) 75%);
+  background-size: 200% 100%; animation: shimmer 1.4s infinite;
+}
+.skel-line.w60 { width: 58%; } .skel-line.w80 { width: 82%; height: 10px; }
+.skel-note { margin: 8px 0 0; font-size: 12px; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skel-line { animation: none; } }
 .reset-filter {
   margin-top: 10px; padding: 10px 20px; min-height: 44px; border: 1px solid rgba(211,239,219,.22); border-radius: 999px; background: #5b9a70; color: #fff; font-size: 14px;
 }

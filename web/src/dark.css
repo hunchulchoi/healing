@@ -1,0 +1,145 @@
+/* 다크 테마 — data-theme="dark" 명시 또는 auto+시스템 다크(prefers-color-scheme) 시 적용.
+   스코프드 스타일 대비 우선하도록 html[data-theme] / html:not([data-theme="light"]) 프리픽스 사용. */
+
+html[data-theme="dark"] { color-scheme: dark; }
+html[data-theme="dark"] body { background: #121a14; color: #d9e4da; }
+
+/* 홈 디스커버리 */
+html[data-theme="dark"] .home { background: #10180f; color: #d7e3d8; }
+html[data-theme="dark"] .home .brand { color: #e4efe5; }
+html[data-theme="dark"] .home h1 { color: #e8f1e9; }
+html[data-theme="dark"] .home .intro-copy { color: #9db3a1; }
+html[data-theme="dark"] .home .filter-label { color: #8fa695; }
+
+html[data-theme="dark"] .home .filter-panel,
+html[data-theme="dark"] .home .map-panel,
+html[data-theme="dark"] .home .shop-results {
+  background: rgba(23, 33, 25, .82);
+  border-color: rgba(140, 180, 150, .16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 24px 70px -32px rgba(0, 0, 0, .6);
+}
+
+html[data-theme="dark"] .home .result-count { color: #dcebdd; }
+html[data-theme="dark"] .home .map-meta span { color: #7f9a86; }
+html[data-theme="dark"] .home .map-area { border-top-color: rgba(140, 180, 150, .14); }
+
+html[data-theme="dark"] .home .shop-search {
+  background: rgba(255, 255, 255, .06); color: #e4efe5; border-color: rgba(160, 200, 170, .3);
+}
+html[data-theme="dark"] .home .shop-search::placeholder { color: #71857a; }
+
+html[data-theme="dark"] .dong-filter button {
+  background: rgba(255, 255, 255, .05); color: #b9cbbd; border-color: rgba(160, 200, 170, .24);
+}
+html[data-theme="dark"] .dong-filter button:hover { border-color: rgba(155, 211, 173, .5); color: #eef6ef; }
+html[data-theme="dark"] .dong-filter button.active {
+  background: #4c8862; color: #fff; border-color: #74a887;
+}
+
+html[data-theme="dark"] .shop-item { border-top-color: rgba(140, 180, 150, .13); }
+html[data-theme="dark"] .shop-item.selected { background: rgba(110, 170, 128, .16); }
+html[data-theme="dark"] .shop-link { color: #d9e6da; }
+html[data-theme="dark"] .shop-link .addr { color: #93a897; }
+html[data-theme="dark"] .shop-link .phone { color: #7fae90; }
+html[data-theme="dark"] .shop-list .state { color: #93a897; }
+html[data-theme="dark"] .shop-list .hint { color: #75887c; }
+
+html[data-theme="dark"] .geo-banner { background: #3d3617; color: #ffe8a6; }
+html[data-theme="dark"] .error-banner { background: #3a2023; color: #ffc9cb; }
+
+/* 지도 fallback */
+html[data-theme="dark"] .map-fallback { background: #16211a; color: #a9c4ad; }
+html[data-theme="dark"] .demo-map { background: linear-gradient(135deg, #1a271e, #141e17); }
+html[data-theme="dark"] .demo-map-topline span { color: #9fc4a5; }
+html[data-theme="dark"] .demo-map-topline small { color: #6d8574; }
+html[data-theme="dark"] .demo-map-note { color: #6d8574; }
+html[data-theme="dark"] .demo-pin .pin-card { background: rgba(24, 34, 27, .9); border-color: rgba(140, 180, 150, .2); color: #cfe3d2; }
+html[data-theme="dark"] .demo-pin .pin-card small { color: #7e9784; }
+
+/* 상세 */
+html[data-theme="dark"] .detail { color: #d9e4da; }
+html[data-theme="dark"] .detail h1 { color: #e8f1e9; }
+html[data-theme="dark"] .detail .dong,
+html[data-theme="dark"] .detail .addr,
+html[data-theme="dark"] .detail .coord { color: #93a897; }
+html[data-theme="dark"] .detail .state-msg,
+html[data-theme="dark"] .detail .no-photo,
+html[data-theme="dark"] .detail .notfound { color: #93a897; }
+html[data-theme="dark"] .detail .notfound h2 { color: #d9e4da; }
+html[data-theme="dark"] .detail .back,
+html[data-theme="dark"] .detail .back-top,
+html[data-theme="dark"] .detail .back-btn,
+html[data-theme="dark"] .detail .ext-map { color: #7fb894; }
+html[data-theme="dark"] .detail .back-btn,
+html[data-theme="dark"] .detail .retry-btn { border-color: #5b8a6e; background: transparent; color: #9fd3ae; }
+html[data-theme="dark"] .detail .photo { background: #1c261f; }
+html[data-theme="dark"] .detail .mini-map { background: #1c261f; }
+html[data-theme="dark"] .detail .call { background: #4c8862; }
+
+/* 공통 링크·배너 */
+html[data-theme="dark"] a { color: #8fc7a2; }
+
+/* 시스템 다크(auto)용 — 명시 라이트가 아닐 때 동일 규칙 적용 */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) { color-scheme: dark; }
+  html:not([data-theme="light"]) body { background: #121a14; color: #d9e4da; }
+  html:not([data-theme="light"]) .home { background: #10180f; color: #d7e3d8; }
+  html:not([data-theme="light"]) .home .brand { color: #e4efe5; }
+  html:not([data-theme="light"]) .home h1 { color: #e8f1e9; }
+  html:not([data-theme="light"]) .home .intro-copy { color: #9db3a1; }
+  html:not([data-theme="light"]) .home .filter-label { color: #8fa695; }
+  html:not([data-theme="light"]) .home .filter-panel,
+  html:not([data-theme="light"]) .home .map-panel,
+  html:not([data-theme="light"]) .home .shop-results {
+    background: rgba(23, 33, 25, .82);
+    border-color: rgba(140, 180, 150, .16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 24px 70px -32px rgba(0, 0, 0, .6);
+  }
+  html:not([data-theme="light"]) .home .result-count { color: #dcebdd; }
+  html:not([data-theme="light"]) .home .map-meta span { color: #7f9a86; }
+  html:not([data-theme="light"]) .home .map-area { border-top-color: rgba(140, 180, 150, .14); }
+  html:not([data-theme="light"]) .home .shop-search {
+    background: rgba(255, 255, 255, .06); color: #e4efe5; border-color: rgba(160, 200, 170, .3);
+  }
+  html:not([data-theme="light"]) .home .shop-search::placeholder { color: #71857a; }
+  html:not([data-theme="light"]) .dong-filter button {
+    background: rgba(255, 255, 255, .05); color: #b9cbbd; border-color: rgba(160, 200, 170, .24);
+  }
+  html:not([data-theme="light"]) .dong-filter button:hover { border-color: rgba(155, 211, 173, .5); color: #eef6ef; }
+  html:not([data-theme="light"]) .dong-filter button.active { background: #4c8862; color: #fff; border-color: #74a887; }
+  html:not([data-theme="light"]) .shop-item { border-top-color: rgba(140, 180, 150, .13); }
+  html:not([data-theme="light"]) .shop-item.selected { background: rgba(110, 170, 128, .16); }
+  html:not([data-theme="light"]) .shop-link { color: #d9e6da; }
+  html:not([data-theme="light"]) .shop-link .addr { color: #93a897; }
+  html:not([data-theme="light"]) .shop-link .phone { color: #7fae90; }
+  html:not([data-theme="light"]) .shop-list .state { color: #93a897; }
+  html:not([data-theme="light"]) .shop-list .hint { color: #75887c; }
+  html:not([data-theme="light"]) .geo-banner { background: #3d3617; color: #ffe8a6; }
+  html:not([data-theme="light"]) .error-banner { background: #3a2023; color: #ffc9cb; }
+  html:not([data-theme="light"]) .map-fallback { background: #16211a; color: #a9c4ad; }
+  html:not([data-theme="light"]) .demo-map { background: linear-gradient(135deg, #1a271e, #141e17); }
+  html:not([data-theme="light"]) .demo-map-topline span { color: #9fc4a5; }
+  html:not([data-theme="light"]) .demo-map-topline small { color: #6d8574; }
+  html:not([data-theme="light"]) .demo-map-note { color: #6d8574; }
+  html:not([data-theme="light"]) .demo-pin .pin-card { background: rgba(24, 34, 27, .9); border-color: rgba(140, 180, 150, .2); color: #cfe3d2; }
+  html:not([data-theme="light"]) .demo-pin .pin-card small { color: #7e9784; }
+  html:not([data-theme="light"]) .detail { color: #d9e4da; }
+  html:not([data-theme="light"]) .detail h1 { color: #e8f1e9; }
+  html:not([data-theme="light"]) .detail .dong,
+  html:not([data-theme="light"]) .detail .addr,
+  html:not([data-theme="light"]) .detail .coord { color: #93a897; }
+  html:not([data-theme="light"]) .detail .state-msg,
+  html:not([data-theme="light"]) .detail .no-photo,
+  html:not([data-theme="light"]) .detail .notfound { color: #93a897; }
+  html:not([data-theme="light"]) .detail .notfound h2 { color: #d9e4da; }
+  html:not([data-theme="light"]) .detail .back,
+  html:not([data-theme="light"]) .detail .back-top,
+  html:not([data-theme="light"]) .detail .back-btn,
+  html:not([data-theme="light"]) .detail .ext-map { color: #7fb894; }
+  html:not([data-theme="light"]) .detail .back-btn,
+  html:not([data-theme="light"]) .detail .retry-btn { border-color: #5b8a6e; background: transparent; color: #9fd3ae; }
+  html:not([data-theme="light"]) .detail .photo { background: #1c261f; }
+  html:not([data-theme="light"]) .detail .mini-map { background: #1c261f; }
+  html:not([data-theme="light"]) .detail .call { background: #4c8862; }
+  html:not([data-theme="light"]) a { color: #8fc7a2; }
+}

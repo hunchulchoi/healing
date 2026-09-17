@@ -57,8 +57,8 @@ describe('slow / error network', () => {
     store.loading = true;
     store.slow = true;
     const w = mount(ShopList, { global: { stubs: { RouterLink: true } } });
-    expect(w.text()).toContain('불러오는 중');
     expect(w.text()).toContain('느립니다');
+    expect(w.findAll('.skel-item').length).toBeGreaterThan(0);
   });
 
   it('shows error + retry in HomeView', async () => {

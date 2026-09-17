@@ -1,5 +1,7 @@
 import { createApp } from 'vue';
 import './style.css';
+import './dark.css';
+import { initTheme } from './theme';
 import { createPinia } from 'pinia';
 import { createRouter, createWebHistory } from 'vue-router';
 import App from './App.vue';
@@ -18,6 +20,7 @@ const router = createRouter({
   ],
 });
 
+initTheme();
 createApp(App).use(createPinia()).use(router).mount('#app');
 
 // PWA — 정적 자산만 캐시하는 SW 등록 + 새 버전 감지(새 배포 갱신 안내)
