@@ -15,6 +15,18 @@ BEGIN
     RETURN;
   END IF;
 
+  -- 기존 데모 행도 웰니스 톤의 중립적인 상호로 정리한다.
+  UPDATE shops
+  SET name = CASE phone
+    WHEN '0507-0000-0001' THEN '마음정원 웰니스'
+    WHEN '0507-0000-0002' THEN '온결 휴식공간'
+    WHEN '0507-0000-0003' THEN '숨결 아로마룸'
+    WHEN '0507-0000-0004' THEN '라온 휴식라운지'
+    WHEN '0507-0000-0005' THEN '초록빛 웰니스'
+  END
+  WHERE phone IN ('0507-0000-0001', '0507-0000-0002', '0507-0000-0003', '0507-0000-0004', '0507-0000-0005')
+    AND (created_by = demo_admin OR phone LIKE '0507-0000-%');
+
   FOR dong IN
     SELECT id, code, name,
            CASE code
