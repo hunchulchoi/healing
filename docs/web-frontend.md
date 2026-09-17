@@ -38,6 +38,7 @@
 - GPS 권한 없이 동 필터·지도 탐색 동작
 - 테마: `theme.ts` auto/light/dark — localStorage + `<html data-theme>`, 우상단 `ThemeToggle`(◐ auto→☾ dark→☀ light 순환). 시스템 다크는 `dark.css`의 prefers-color-scheme 블록이 처리
 - 목록 로딩은 스켈레톤 shimmer 행(4개) — reduced-motion 시 정지, 3초+ 지연 시 느림 안내 유지
+- 검색창+동 칩 `.filter-panel`은 sticky top:0 + blur 배경(`.home`은 overflow:clip — hidden이면 sticky 무력화)
 
 ## 테스트
 
