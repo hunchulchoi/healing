@@ -8,6 +8,11 @@ const emit = defineEmits<{ select: [id: number] }>();
 const store = useShopsStore();
 const el = ref<HTMLElement>();
 const failed = ref(false);
+const demoShops = [
+  { name: '가상테라피A', phone: '0507-0000-0001', position: 'pin-one' },
+  { name: '가상스웨디시B', phone: '0507-0000-0002', position: 'pin-two' },
+  { name: '가상아로마C', phone: '0507-0000-0003', position: 'pin-three' },
+];
 
 async function mountMap() {
   if (!props.provider || !el.value) return;
@@ -42,8 +47,20 @@ onBeforeUnmount(() => props.provider?.destroy());
 <template>
   <div class="map-wrap">
     <div v-if="!provider || failed" class="map-fallback" role="status">
-      <p class="map-error-icon" aria-hidden="true">⚠</p>
-      <p>지도를 불러오지 못했습니다. 목록에서 샵을 선택하세요.</p>
+      <div class="demo-map" aria-label="가상 데모 지도">
+        <div class="demo-map-topline">
+          <span>가상 데모 지도</span>
+          <small>실제 위치·업체가 아닙니다</small>
+        </div>
+        <span class="road road-one" aria-hidden="true" />
+        <span class="road road-two" aria-hidden="true" />
+        <span class="road road-three" aria-hidden="true" />
+        <div v-for="shop in demoShops" :key="shop.name" class="demo-pin" :class="shop.position">
+          <span class="pin-dot" aria-hidden="true">●</span>
+          <span class="pin-card"><strong>{{ shop.name }}</strong><small>{{ shop.phone }}</small></span>
+        </div>
+        <p class="demo-map-note">지도를 불러오지 못했습니다 · 가상 데모 지도를 표시합니다.</p>
+      </div>
       <button v-if="failed" class="map-retry" @click="mountMap">지도 다시 시도</button>
     </div>
     <div ref="el" class="map" aria-label="샵 지도" />
@@ -57,9 +74,13 @@ onBeforeUnmount(() => props.provider?.destroy());
   position: absolute; inset: 0; z-index: 1;
   display: flex; flex-direction: column; gap: 10px;
   align-items: center; justify-content: center;
-  background: radial-gradient(circle at 30% 20%, rgba(129, 181, 139, .35), transparent 32%), linear-gradient(145deg, #e6eee2, #d4e3d4); color: #496451; font-size: 14px; text-align: center;
+  background: #e4ecdf; color: #496451; font-size: 14px; text-align: center;
 }
-.map-error-icon { display: grid; width: 44px; height: 44px; margin: 0; place-items: center; border: 1px solid rgba(65, 113, 75, .2); border-radius: 50%; background: rgba(255,255,255,.45); color: #4f8d61; font-size: 20px; }
+.demo-map { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(circle at 70% 20%, rgba(255,255,255,.7), transparent 30%), linear-gradient(135deg, #e8efe4, #d9e6d6); text-align: left; }
+.demo-map::before { position: absolute; inset: 0; content: ''; opacity: .45; background-image: linear-gradient(28deg, transparent 47%, rgba(124, 155, 122, .22) 48% 51%, transparent 52%), linear-gradient(115deg, transparent 44%, rgba(124, 155, 122, .18) 45% 48%, transparent 49%); background-size: 150px 125px, 180px 145px; }
+.demo-map-topline { position: absolute; top: 15px; left: 17px; z-index: 1; display: flex; align-items: baseline; gap: 9px; color: #34543d; }.demo-map-topline span { font-size: 12px; font-weight: 700; letter-spacing: .03em; }.demo-map-topline small { color: #79907c; font-size: 10px; }
+.road { position: absolute; display: block; height: 9px; border-radius: 99px; background: rgba(255,255,255,.68); box-shadow: 0 1px rgba(111, 147, 109, .16); transform: rotate(-24deg); }.road-one { width: 82%; top: 44%; left: -8%; }.road-two { width: 74%; top: 69%; left: 26%; transform: rotate(21deg); }.road-three { width: 68%; top: 22%; left: 48%; transform: rotate(82deg); }
+.demo-pin { position: absolute; z-index: 2; display: flex; align-items: center; gap: 5px; }.pin-one { top: 38%; left: 17%; }.pin-two { top: 57%; right: 13%; }.pin-three { bottom: 12%; left: 39%; }.pin-dot { display: grid; width: 24px; height: 24px; place-items: center; border: 3px solid rgba(255,255,255,.82); border-radius: 50% 50% 50% 0; background: #4f8d61; box-shadow: 0 4px 10px rgba(48, 89, 56, .25); color: transparent; transform: rotate(-45deg); }.pin-card { display: grid; gap: 2px; padding: 6px 8px; border: 1px solid rgba(73, 107, 77, .16); border-radius: 9px; background: rgba(255,255,255,.82); box-shadow: 0 7px 14px rgba(67, 96, 65, .12); color: #31523a; white-space: nowrap; }.pin-card strong { font-size: 10px; }.pin-card small { color: #718574; font-size: 9px; }.demo-map-note { position: absolute; right: 15px; bottom: 13px; z-index: 1; margin: 0; color: #68806b; font-size: 10px; }
 .map-retry {
   padding: 10px 18px; min-height: 42px; border: 1px solid rgba(211,239,219,.22); border-radius: 999px; background: #5b9a70; color: #fff; font-size: 13px;
 }

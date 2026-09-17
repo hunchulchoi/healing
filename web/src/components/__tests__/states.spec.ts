@@ -78,6 +78,16 @@ describe('slow / error network', () => {
 });
 
 describe('map failure retry (SCR-U-05)', () => {
+  it('shows clearly labelled fake shop details when the map SDK is unavailable', () => {
+    const w = mount(MapView, {
+      props: { provider: null },
+      global: { plugins: [createPinia()] },
+    });
+    expect(w.find('.demo-map').text()).toContain('가상테라피A');
+    expect(w.find('.demo-map').text()).toContain('0507-0000-0001');
+    expect(w.find('.demo-map').text()).toContain('가상 데모 지도');
+  });
+
   it('mounts when provider is injected asynchronously', async () => {
     const provider = fakeProvider();
     const w = mount(MapView, {
