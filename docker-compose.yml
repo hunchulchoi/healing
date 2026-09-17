@@ -32,6 +32,8 @@ services:
       AWS_ENDPOINT: ${AWS_ENDPOINT:-http://minio:9000}
       AWS_S3_BUCKET: ${AWS_S3_BUCKET:-healing}
       AWS_S3_FORCE_PATH_STYLE: ${AWS_S3_FORCE_PATH_STYLE:-true}
+      JAVA_TOOL_OPTIONS: "-Xmx256m"
+    mem_limit: 512m
     volumes:
       - photos_data:/var/lib/healing/photos
     networks:
