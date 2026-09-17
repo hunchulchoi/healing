@@ -9,7 +9,6 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -104,13 +103,14 @@ class PhotoServeTest extends AbstractIntegrationTest {
                 "SELECT storage_key FROM shop_photos WHERE shop_id=? ORDER BY sort_order LIMIT 1",
                 String.class, shopId);
 
+        org.assertj.core.api.Assertions.assertThat(key).matches("seed/shop-\\d{2}\\.jpg");
+
         byte[] body = mvc.perform(get("/photos/" + key))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.IMAGE_JPEG))
                 .andExpect(header().string("Cache-Control", "public, max-age=86400"))
                 .andReturn().getResponse().getContentAsByteArray();
 
-        // JPEG SOI marker — 가상 웰니스 사진(퇴폐 톤 없는 데모 자산)
         org.assertj.core.api.Assertions.assertThat(body).hasSizeGreaterThan(1000);
         org.assertj.core.api.Assertions.assertThat(body[0]).isEqualTo((byte) 0xFF);
         org.assertj.core.api.Assertions.assertThat(body[1]).isEqualTo((byte) 0xD8);
@@ -127,6 +127,8 @@ class PhotoServeTest extends AbstractIntegrationTest {
                 "SELECT storage_key FROM shop_photos WHERE shop_id=? ORDER BY sort_order LIMIT 1",
                 String.class, b);
 
+        org.assertj.core.api.Assertions.assertThat(keyA).isNotEqualTo(keyB);
+
         byte[] bodyA = mvc.perform(get("/photos/" + keyA))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.IMAGE_JPEG))
@@ -137,6 +139,30 @@ class PhotoServeTest extends AbstractIntegrationTest {
                 .andReturn().getResponse().getContentAsByteArray();
 
         org.assertj.core.api.Assertions.assertThat(bodyA).isNotEqualTo(bodyB);
+    }
+
+    @Test
+    void servesOneToOneShopImagesWithoutCycling() throws Exception {
+        var keys = jdbc.queryForList(
+                "SELECT p.storage_key FROM shop_photos p " +
+                "JOIN shops s ON p.shop_id=s.id " +
+                "JOIN regions r ON s.region_id=r.id " +
+                "WHERE p.storage_key LIKE 'seed/shop-%' " +
+                "AND s.status='PUBLISHED' AND r.is_visible " +
+                "ORDER BY p.storage_key",
+                String.class);
+        org.assertj.core.api.Assertions.assertThat(keys).isNotEmpty();
+        org.assertj.core.api.Assertions.assertThat(keys).doesNotHaveDuplicates();
+
+        java.util.Set<Integer> hashes = new java.util.HashSet<>();
+        for (String key : keys) {
+            byte[] body = mvc.perform(get("/photos/" + key))
+                    .andExpect(status().isOk())
+                    .andExpect(content().contentType(MediaType.IMAGE_JPEG))
+                    .andReturn().getResponse().getContentAsByteArray();
+            hashes.add(java.util.Arrays.hashCode(body));
+        }
+        org.assertj.core.api.Assertions.assertThat(hashes).hasSize(keys.size());
     }
 
     @Test

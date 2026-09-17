@@ -151,7 +151,13 @@ class AdminApiTest extends AbstractIntegrationTest {
     void photoOrderAndDelete() throws Exception {
         var session = login();
         long shopId = jdbcShopId("가상테라피A");
-        // seed shop has 2 photos (ids from list)
+        // 샵당 seed 사진 1장 — 정렬 테스트용으로 추가 업로드
+        var bos = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(8, 8, java.awt.image.BufferedImage.TYPE_INT_RGB), "jpg", bos);
+        MockMultipartFile extra = new MockMultipartFile("file", "extra.jpg", "image/jpeg", bos.toByteArray());
+        mvc.perform(multipart("/api/admin/shops/" + shopId + "/photos").file(extra).with(csrf()).session(session))
+                .andExpect(status().isOk());
+
         MvcResult detail = mvc.perform(get("/api/admin/shops/" + shopId).session(session))
                 .andExpect(status().isOk()).andReturn();
         java.util.List<Integer> photoIds = com.jayway.jsonpath.JsonPath.read(

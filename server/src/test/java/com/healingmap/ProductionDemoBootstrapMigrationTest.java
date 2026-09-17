@@ -44,15 +44,26 @@ class ProductionDemoBootstrapMigrationTest {
             assertThat(result.getInt(2)).isEqualTo(6);
 
             result = statement.executeQuery(
-                    "SELECT COUNT(*) FROM shop_photos WHERE storage_key LIKE 'seed/wellness-%'");
+                    "SELECT COUNT(*) FROM shop_photos WHERE storage_key LIKE 'seed/shop-%'");
             result.next();
-            assertThat(result.getInt(1)).isEqualTo(60);
+            assertThat(result.getInt(1)).isEqualTo(33);
+
+            result = statement.executeQuery(
+                    "SELECT COUNT(*) FROM shop_photos WHERE storage_key LIKE 'seed/wellness-%' OR storage_key LIKE 'seed/placeholder-%'");
+            result.next();
+            assertThat(result.getInt(1)).isEqualTo(0);
 
             result = statement.executeQuery(
                     "SELECT COUNT(*) FROM (" +
                     "SELECT shop_id FROM shop_photos WHERE is_primary GROUP BY shop_id HAVING COUNT(*) > 1) d");
             result.next();
             assertThat(result.getInt(1)).isEqualTo(0);
+
+            // 샵당 사진 1장, 키는 shop-01 … shop-33 고유
+            result = statement.executeQuery(
+                    "SELECT COUNT(DISTINCT storage_key) FROM shop_photos WHERE storage_key LIKE 'seed/shop-%'");
+            result.next();
+            assertThat(result.getInt(1)).isEqualTo(33);
 
             result = statement.executeQuery("SELECT is_active FROM admin_users WHERE username='demo-seed'");
             result.next();

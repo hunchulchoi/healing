@@ -2,37 +2,26 @@
 
 ## 목적
 
-개발·검수 seed 샵 사진(`seed/placeholder-*`, `seed/wellness-*`)에
-실제 업소 사진 대신 **권리 문제 없는 가상 웰니스 이미지**를 제공한다.
-EX-12(선정적 이미지 제외)를 지키며 퇴폐·야간업소 톤을 배제한다.
+개발·검수 seed 샵에 실제 업소 사진 대신 **샵당 전용 가상 웰니스 이미지 1장**을 붙인다.
+순환·캐스트 없음. EX-12(선정적 이미지 제외) 준수.
 
 ## 자산
 
-경로: `server/src/main/resources/static/demo-wellness/`
+경로: `server/src/main/resources/static/demo-wellness/01.jpg` … `33.jpg` (33장, 바이트 전부 상이)
 
-| 파일 | 컨셉 |
-|------|------|
-| `01.jpg` | 밝은 웰니스 라운지 (식물·원목·티 세트) |
-| `02.jpg` | 요가 스튜디오 (자연광·매트) |
-| `03.jpg` | 클린 트리트먼트룸 (화이트 리넨) |
-| `04.jpg` | 허브티·보태니컬 카페 코너 |
-| `05.jpg` | 명상·휴식 공간 |
-| `06.jpg` | 실내 식물 아트리움 |
+## DB 매핑 (V903)
 
-공통 톤: 주간 자연광, 세이지/크림/라이트우드. **인물 없음.**
+| storage_key | 대상 |
+|-------------|------|
+| `seed/shop-01.jpg` … `seed/shop-33.jpg` | `shops`를 `id` 순으로 번호 매긴 1–33번 샵 |
 
-## 금지 (EX-12)
-
-- 인물·신체 실루엣
-- 네온/붉은·보라 무드등, 야간·지하 밀폐룸
-- 주류·벨벳·유흥업소풍 소품
+샵당 `is_primary` 사진 **1장만**. 구 `seed/placeholder-*` / `seed/wellness-*` 키는 삭제.
 
 ## 서빙
 
-`PhotoServeController`가 seed 키를 받으면
-`(shopId * 53 + n * 17) % 6 + 1` 변형 JPG를 `image/jpeg`로 반환.
-샵마다 다른 변형이 보이도록 순환한다.
+`PhotoServeController`가 `seed/shop-NN.jpg` → `static/demo-wellness/NN.jpg` 그대로 반환.
+해시 순환·파스텔 오버레이 없음.
 
 ## 검증
 
-- `mvn -Dtest=PhotoServeTest test` — seed JPEG SOI·샵별 본문 차이 포함
+- `mvn -Dtest=DemoWellnessPhotosTest,PhotoServeTest,ProductionDemoBootstrapMigrationTest test`

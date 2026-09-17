@@ -2,7 +2,6 @@ package com.healingmap.pub;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -45,23 +44,17 @@ public class PhotoServeController {
         if (!target.startsWith(root) || !isPublicPhoto(key)) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
-        // 개발 seed는 실제 업소 사진을 사용하지 않는다. 공개 샵에만 연결된 키를
-        // 밝은 웰니스 가상 사진(사람·퇴폐 톤 없음)으로 제공해 깨진 이미지를 막는다.
-        if (key.matches("seed/(placeholder|wellness)-\\d+-[12]\\.jpg")) {
-            java.util.regex.Matcher m = java.util.regex.Pattern
-                    .compile("-(\\d+)-(\\d+)\\.jpg$").matcher(key);
-            int variant = 1;
-            if (m.find()) {
-                long shopId = Long.parseLong(m.group(1));
-                int n = Integer.parseInt(m.group(2));
-                variant = (int) ((shopId * 53L + n * 17L) % 6) + 1;
+        // 개발 seed: 샵마다 전용 가상 웰니스 사진 1장 (seed/shop-01.jpg … 33.jpg). 순환 없음.
+        if (key.matches("seed/shop-\\d{2}\\.jpg")) {
+            int imageIndex;
+            try {
+                imageIndex = DemoWellnessPhotos.parseShopKey(key);
+            } catch (IllegalArgumentException e) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
             }
-            String asset = String.format("static/demo-wellness/%02d.jpg", variant);
-            Resource photo = new ClassPathResource(asset);
-            if (!photo.exists()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
             byte[] body;
             try {
-                body = photo.getInputStream().readAllBytes();
+                body = DemoWellnessPhotos.load(imageIndex);
             } catch (java.io.IOException e) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
             }
