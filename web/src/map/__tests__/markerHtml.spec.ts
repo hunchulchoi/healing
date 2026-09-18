@@ -40,3 +40,24 @@ describe('info card html', () => {
     expect(html).not.toContain('<img src=x>');
   });
 });
+
+describe('provider guards', () => {
+  it('setMarkers is a no-op before mount completes', async () => {
+    const { KakaoMapProvider } = await import('../KakaoMapProvider');
+    // SDK 스크립트 로딩 중 — kakao 존재, maps.LatLng 미정의 상태 재현
+    (window as any).kakao = { maps: {} };
+    const p = new KakaoMapProvider('k');
+    expect(() => p.setMarkers([
+      { id: 1, name: 'a', lat: 1, lng: 2, address: 'x', phone: '0', dong_code: '1', dong_name: 'd' },
+    ])).not.toThrow();
+    delete (window as any).kakao;
+  });
+
+  it('fitBounds is a no-op before mount completes', async () => {
+    const { KakaoMapProvider } = await import('../KakaoMapProvider');
+    (window as any).kakao = { maps: {} };
+    const p = new KakaoMapProvider('k');
+    expect(() => p.fitBounds([{ id: 1, name: 'a', lat: 1, lng: 2, address: 'x', phone: '0', dong_code: '1', dong_name: 'd' }])).not.toThrow();
+    delete (window as any).kakao;
+  });
+});

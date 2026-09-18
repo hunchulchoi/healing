@@ -42,6 +42,8 @@ export class KakaoMapProvider implements MapProvider {
   }
 
   setMarkers(shops: ShopListItem[]): void {
+    // mount 완료 전 호출 시 kakao.maps.LatLng 미존재(autoload=false 지연 로딩)
+    if (!this.map) return;
     const kakao = window.kakao;
     this.markers.forEach((m) => m.setMap(null));
     this.markers.clear();
@@ -138,8 +140,13 @@ export class KakaoMapProvider implements MapProvider {
   }
 
   private loadSdk(): Promise<void> {
-    if (window.kakao?.maps) return Promise.resolve();
+    // autoload=false: kakao.maps 객체는 있어도 LatLng 등 생성자는 maps.load() 후에만 존재
+    if (window.kakao?.maps?.LatLng) return Promise.resolve();
     return new Promise((resolve, reject) => {
+      if (window.kakao?.maps?.load) {
+        window.kakao.maps.load(() => resolve()); // 스크립트 로드됨, 라이브러리 초기화만 필요
+        return;
+      }
       const s = document.createElement('script');
       s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${this.key}&autoload=false`;
       s.onload = () => window.kakao.maps.load(() => resolve());
