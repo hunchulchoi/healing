@@ -39,7 +39,8 @@
 - 테마: `theme.ts` auto/light/dark + `ThemeToggle` 구현 보존 — 현재는 `applyTheme('light')` 핀 + 토글 미마운트로 다크 일시 비노출(복원: `initTheme()` + `<ThemeToggle />` 재배치)
 - 목록 로딩은 스켈레톤 shimmer 행(4개) — reduced-motion 시 정지, 3초+ 지연 시 느림 안내 유지
 - 검색창+동 칩+지도는 `.sticky-zone`으로 묶여 sticky top:0 + blur 배경(`.home`은 overflow:clip — hidden이면 sticky 무력화). 목록만 스크롤됨. `.zone-toggle`로 칩+지도 접기(v-show, 검색창은 유지)
-- 데스크톱(≥1024px): `.workspace` grid 3fr/2fr — 좌측 sticky-zone(동 칩+지도, zone은 `height: calc(100dvh - 28px)` 고정 — `.map`이 absolute라 auto 높이는 0으로 붕괴; `.collapsed` 시 auto로 복귀, 지도는 남은 뷰포트 높이 전부 채움), 우측 샵 목록 독립 스크롤(max-height 100dvh). 검색 입력은 목록 헤더의 `.side-search`로 이동(모바일은 기존 위치). shell 1280px. 목록 hover 시 `select(id, scroll=false)` → 지도 panTo 포커스(목록 스크롤 점프 없음)
+- 데스크톱(≥1024px): `.workspace` grid `minmax(0,1fr) 400px`, shell `max-width:none` 전폭 — 좌측 sticky-zone은 지도만(`.map-filter` 숨김, `height: calc(100dvh - 28px)` 고정 — `.map`이 absolute라 auto 높이는 0으로 붕괴; `.collapsed` 시 auto로 복귀), 우측 `.side-col`(sticky) = `.side-filter`(검색+동 칩)+`.shop-results` 독립 스크롤. 목록 hover 시 `select(id, scroll=false)` → 지도 panTo 포커스(목록 스크롤 점프 없음)
+- 데스크톱 상세는 페이지 이동 대신 좌측 오프캔바스(`.detail-panel`, scrim+slide-in, ✕/ESC/배경 클릭/`close` 이벤트로 닫기). `useDesktop()`(matchMedia ≥1024px)로 분기 — `openShop`이 오프캔바스 열고 `ShopList` 링크는 preventDefault. 모바일은 기존 `/shops/:id` 라우트 이동 유지. 상세 본문은 `ShopDetailBody.vue`로 추출(`panel` prop 시 뒤로가기 링크 → close 버튼, `.call` fixed → static)하고 `ShopDetailView`는 얇은 래퍼
 
 ## 테스트
 
