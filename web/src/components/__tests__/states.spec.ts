@@ -319,6 +319,18 @@ describe('demo banner + filter restore', () => {
     w.unmount();
   });
 
+  it('groups sticky zone and list under a workspace for side-by-side layout', async () => {
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: HomeView }] });
+    router.push('/');
+    await router.isReady();
+    const w = mount(HomeView, { global: { plugins: [router], stubs: { MapView: true, DongFilter: true, InstallHint: true, ShopList: true } } });
+    const ws = w.find('.workspace');
+    expect(ws.exists()).toBe(true);
+    expect(ws.find('.sticky-zone').exists()).toBe(true);
+    expect(ws.find('.shop-results').exists()).toBe(true);
+    w.unmount();
+  });
+
   it('sticky zone collapses and expands via toggle', async () => {
     const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: HomeView }] });
     router.push('/');
