@@ -168,13 +168,14 @@ describe('geo permission denial (SCR-U-04)', () => {
 });
 
 describe('demo banner + filter restore', () => {
-  it('keeps map and shop discovery at the top of the branded entry screen', () => {
+  it('keeps brand nav and map above the shop list on the single-page layout', () => {
     const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: HomeView }] });
     const w = mount(HomeView, {
       global: { plugins: [router], stubs: { MapView: true, DongFilter: true, InstallHint: true, ShopList: true } },
     });
 
-    expect(w.find('.discovery-intro').text()).toContain('내 주변 힐링');
+    expect(w.find('.discovery-intro').exists()).toBe(false); // 히어로 카피 제거 — 로고 nav만 남김
+    expect(w.find('.topnav .brand').text()).toContain('힐링맵');
     expect(w.find('.map-area').exists()).toBe(true);
     expect(w.find('.shop-results').exists()).toBe(true);
     expect(w.find('.map-area').element.compareDocumentPosition(w.find('.shop-results').element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -255,40 +256,22 @@ describe('demo banner + filter restore', () => {
     w.unmount();
   });
 
-  it('shows a compact brand bar on /map while full hero stays on /', async () => {
+  it('shows the same brand nav on / and /map', async () => {
     const routes = [
       { path: '/', component: HomeView },
       { path: '/map', component: HomeView },
     ];
-    const router = createRouter({ history: createMemoryHistory(), routes });
-    router.push('/map');
-    await router.isReady();
-    const w = mount(HomeView, { global: { plugins: [router], stubs: { MapView: true, DongFilter: true, InstallHint: true, ShopList: true } } });
-    const bar = w.find('.topbar');
-    expect(bar.exists()).toBe(true);
-    expect(bar.text()).toContain('힐링맵');
-    w.unmount();
-  });
-
-  it('hides the landing hero on /map but keeps it on /', async () => {
-    const routes = [
-      { path: '/', component: HomeView },
-      { path: '/map', component: HomeView },
-    ];
-    const router = createRouter({ history: createMemoryHistory(), routes });
-    router.push('/');
-    await router.isReady();
-    const home = mount(HomeView, { global: { plugins: [router], stubs: { MapView: true, DongFilter: true, InstallHint: true, ShopList: true } } });
-    expect(home.find('.discovery-intro').exists()).toBe(true);
-    home.unmount();
-
-    const router2 = createRouter({ history: createMemoryHistory(), routes });
-    router2.push('/map');
-    await router2.isReady();
-    const map = mount(HomeView, { global: { plugins: [router2], stubs: { MapView: true, DongFilter: true, InstallHint: true, ShopList: true } } });
-    expect(map.find('.discovery-intro').exists()).toBe(false);
-    expect(map.find('.filter-panel').exists()).toBe(true);
-    map.unmount();
+    for (const path of ['/', '/map']) {
+      const router = createRouter({ history: createMemoryHistory(), routes });
+      router.push(path);
+      await router.isReady();
+      const w = mount(HomeView, { global: { plugins: [router], stubs: { MapView: true, DongFilter: true, InstallHint: true, ShopList: true } } });
+      const nav = w.find('.topnav');
+      expect(nav.exists()).toBe(true);
+      expect(nav.text()).toContain('힐링맵');
+      expect(w.find('.discovery-intro').exists()).toBe(false);
+      w.unmount();
+    }
   });
 
   it('shows the current result count for the selected map/list dataset', () => {
@@ -335,47 +318,40 @@ describe('demo banner + filter restore', () => {
     w.unmount();
   });
 
-  it('keeps search+map inside a sticky zone and drops the dong question label', async () => {
+  it('attaches search and dong filter to the top nav', async () => {
     const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: HomeView }] });
     router.push('/');
     await router.isReady();
     const w = mount(HomeView, { global: { plugins: [router], stubs: { MapView: true, DongFilter: true, InstallHint: true, ShopList: true } } });
     expect(w.text()).not.toContain('어느 동');
-    expect(w.find('.filter-label').exists()).toBe(false);
-    const zone = w.find('.sticky-zone');
-    expect(zone.exists()).toBe(true);
-    expect(zone.find('.filter-panel').exists()).toBe(true);
-    expect(zone.find('.map-panel').exists()).toBe(true);
+    const nav = w.find('.topnav');
+    expect(nav.exists()).toBe(true);
+    expect(nav.find('.shop-search').exists()).toBe(true);
+    expect(nav.find('dong-filter-stub').exists()).toBe(true);
+    expect(nav.find('.zone-toggle').exists()).toBe(true);
+    expect(w.find('.map-col .map-panel').exists()).toBe(true);
     w.unmount();
   });
 
-  it('groups sticky zone and list under a workspace for side-by-side layout', async () => {
+  it('groups map column and list under a workspace for side-by-side layout', async () => {
     const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: HomeView }] });
     router.push('/');
     await router.isReady();
     const w = mount(HomeView, { global: { plugins: [router], stubs: { MapView: true, DongFilter: true, InstallHint: true, ShopList: true } } });
     const ws = w.find('.workspace');
     expect(ws.exists()).toBe(true);
-    expect(ws.find('.sticky-zone').exists()).toBe(true);
+    expect(ws.find('.map-col').exists()).toBe(true);
     expect(ws.find('.shop-results').exists()).toBe(true);
     w.unmount();
   });
 
-  it('groups search + dong filter + list in a side column for desktop layout', async () => {
+  it('search input in the nav filters the shared dataset', async () => {
     const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: HomeView }] });
     router.push('/');
     await router.isReady();
     const w = mount(HomeView, { global: { plugins: [router], stubs: { MapView: true, DongFilter: true, InstallHint: true, ShopList: true } } });
-    const side = w.find('.side-col');
-    expect(side.exists()).toBe(true);
-    expect(side.find('.side-filter').exists()).toBe(true);
-    expect(side.find('.side-filter .shop-search').exists()).toBe(true);
-    expect(side.find('.side-filter dong-filter-stub').exists()).toBe(true);
-    expect(side.find('.shop-results').exists()).toBe(true);
-    await side.find('.side-filter .shop-search').setValue('테라피');
+    await w.find('.topnav .shop-search').setValue('테라피');
     expect(useShopsStore().query).toBe('테라피');
-    // 지도 컬럼에는 자체 필터(모바일용)만 남는다
-    expect(w.find('.sticky-zone .map-filter').exists()).toBe(true);
     w.unmount();
   });
 
@@ -438,7 +414,7 @@ describe('demo banner + filter restore', () => {
     vi.unstubAllGlobals();
   });
 
-  it('sticky zone collapses and expands via toggle', async () => {
+  it('map collapses and expands via nav toggle', async () => {
     const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: HomeView }] });
     router.push('/');
     await router.isReady();
@@ -450,8 +426,7 @@ describe('demo banner + filter restore', () => {
     await toggle.trigger('click');
     await flushPromises();
     expect(w.find('.map-panel').attributes('style')).toContain('display: none');
-    expect(w.find('.sticky-zone').classes()).toContain('collapsed');
-    expect(w.find('#collapsible-zone').attributes('style')).toContain('display: none');
+    expect(w.find('.workspace').classes()).toContain('collapsed');
     expect(w.find('.shop-search').isVisible()).toBe(true);
     expect(w.find('.zone-toggle').text()).toContain('▼');
     await w.find('.zone-toggle').trigger('click');
