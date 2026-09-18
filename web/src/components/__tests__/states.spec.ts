@@ -15,7 +15,20 @@ vi.mock('../../api', () => ({
     { id: 2, code: '41281110', name: '마두동', level: 'dong', parent_id: 1 },
   ]),
   fetchShops: vi.fn(async () => []),
+  fetchShop: vi.fn(async () => ({
+    id: 1, name: '가상테라피A', intro: '소개', address: 'a', road_address: 'a',
+    lat: null, lng: null, phone: '0507-1', dong_code: '1', dong_name: '마두동',
+    photos: [], hours: [],
+  })),
 }));
+
+function stubDesktop(matches: boolean) {
+  vi.stubGlobal('matchMedia', vi.fn(() => ({
+    matches,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  })));
+}
 
 function fakeProvider(overrides: Partial<MapProvider> = {}): MapProvider {
   return {
@@ -346,17 +359,81 @@ describe('demo banner + filter restore', () => {
     w.unmount();
   });
 
-  it('has a search input inside the shop results column (desktop placement)', async () => {
+  it('groups search + dong filter + list in a side column for desktop layout', async () => {
     const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: HomeView }] });
     router.push('/');
     await router.isReady();
     const w = mount(HomeView, { global: { plugins: [router], stubs: { MapView: true, DongFilter: true, InstallHint: true, ShopList: true } } });
-    const side = w.find('.shop-results .side-search');
+    const side = w.find('.side-col');
     expect(side.exists()).toBe(true);
-    await side.setValue('테라피');
-    const store = useShopsStore();
-    expect(store.query).toBe('테라피');
+    expect(side.find('.side-filter').exists()).toBe(true);
+    expect(side.find('.side-filter .shop-search').exists()).toBe(true);
+    expect(side.find('.side-filter dong-filter-stub').exists()).toBe(true);
+    expect(side.find('.shop-results').exists()).toBe(true);
+    await side.find('.side-filter .shop-search').setValue('테라피');
+    expect(useShopsStore().query).toBe('테라피');
+    // 지도 컬럼에는 자체 필터(모바일용)만 남는다
+    expect(w.find('.sticky-zone .map-filter').exists()).toBe(true);
     w.unmount();
+  });
+
+  it('opens shop detail in a left off-canvas on desktop instead of navigating', async () => {
+    stubDesktop(true);
+    const { fetchShops } = await import('../../api');
+    vi.mocked(fetchShops).mockResolvedValue([
+      { id: 7, name: '가상A', lat: null, lng: null, address: 'a', phone: '0507-1', dong_code: '1', dong_name: '동' },
+    ]);
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/', component: HomeView }, { path: '/shops/:id', component: { template: '<div />' } }],
+    });
+    router.push('/');
+    await router.isReady();
+    const w = mount(HomeView, {
+      global: {
+        plugins: [router],
+        stubs: { MapView: true, DongFilter: true, InstallHint: true, RouterLink: { template: '<a><slot /></a>' } },
+      },
+    });
+    await flushPromises();
+    await w.find('.shop-item').trigger('click');
+    await flushPromises();
+    expect(router.currentRoute.value.path).toBe('/');
+    const panel = w.find('.detail-panel');
+    expect(panel.exists()).toBe(true);
+    expect(panel.text()).toContain('가상테라피A');
+    await w.find('.panel-close').trigger('click');
+    await flushPromises();
+    expect(w.find('.detail-panel').exists()).toBe(false);
+    w.unmount();
+    vi.unstubAllGlobals();
+  });
+
+  it('navigates to the detail page on mobile viewport', async () => {
+    stubDesktop(false);
+    const { fetchShops } = await import('../../api');
+    vi.mocked(fetchShops).mockResolvedValue([
+      { id: 7, name: '가상A', lat: null, lng: null, address: 'a', phone: '0507-1', dong_code: '1', dong_name: '동' },
+    ]);
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/', component: HomeView }, { path: '/shops/:id', component: { template: '<div />' } }],
+    });
+    router.push('/');
+    await router.isReady();
+    const w = mount(HomeView, {
+      global: {
+        plugins: [router],
+        stubs: { MapView: true, DongFilter: true, InstallHint: true, RouterLink: { template: '<a><slot /></a>' } },
+      },
+    });
+    await flushPromises();
+    await w.find('.shop-item').trigger('click');
+    await flushPromises();
+    expect(router.currentRoute.value.path).toBe('/shops/7');
+    expect(w.find('.detail-panel').exists()).toBe(false);
+    w.unmount();
+    vi.unstubAllGlobals();
   });
 
   it('sticky zone collapses and expands via toggle', async () => {

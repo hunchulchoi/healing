@@ -1,14 +1,22 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue';
 import { useShopsStore } from '../stores/shops';
+import { useDesktop } from '../useDesktop';
 
 const store = useShopsStore();
+const isDesktop = useDesktop();
 const listEl = ref<HTMLElement>();
 const emit = defineEmits<{ select: [id: number] }>();
 
 function selectShop(id: number) {
   store.select(id);
   emit('select', id);
+}
+
+// 데스크톱에서는 링크 이동 대신 부모의 오프캔바스가 상세를 연다
+function onLinkClick(id: number, e: MouseEvent) {
+  if (isDesktop.value) e.preventDefault();
+  selectShop(id);
 }
 
 // 마커 클릭 등 스크롤이 필요한 선택 시 해당 항목으로 이동 (호버 선택은 제외)
@@ -31,7 +39,7 @@ watch(() => store.selectedId, async (id) => {
       @click="selectShop(s.id)"
       @mouseenter="store.select(s.id, false)"
     >
-      <RouterLink :to="`/shops/${s.id}`" class="shop-link" @click.stop="selectShop(s.id)"
+      <RouterLink :to="`/shops/${s.id}`" class="shop-link" @click.stop="onLinkClick(s.id, $event)"
         @keydown.space.prevent="selectShop(s.id)">
         <img v-if="s.photo" class="thumb" :src="`/photos/${s.photo}`" :alt="`${s.name} 사진`" loading="lazy" />
         <strong>{{ s.name }}</strong>

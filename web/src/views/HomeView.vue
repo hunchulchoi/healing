@@ -4,7 +4,9 @@ import { useRoute, useRouter } from 'vue-router';
 import DongFilter from '../components/DongFilter.vue';
 import InstallHint from '../components/InstallHint.vue';
 import MapView from '../components/MapView.vue';
+import ShopDetailBody from '../components/ShopDetailBody.vue';
 import ShopList from '../components/ShopList.vue';
+import { useDesktop } from '../useDesktop';
 import { useShopsStore } from '../stores/shops';
 import { KakaoMapProvider } from '../map/KakaoMapProvider';
 import type { MapProvider } from '../map/MapProvider';
@@ -15,6 +17,8 @@ const router = useRouter();
 const provider = ref<MapProvider | null>(null);
 const geoDenied = ref(false);
 const collapsed = ref(false);
+const isDesktop = useDesktop();
+const detailId = ref<number | null>(null); // 데스크톱 오프캔바스 상세
 const showIntro = computed(() => route.path !== '/map'); // /map은 집중형 탐색 — 히어로 반복 제거
 
 onMounted(async () => {
@@ -65,7 +69,9 @@ function retryAll() {
 }
 
 function openShop(id: number) {
-  router.push({ path: `/shops/${id}` });
+  // 데스크톱은 페이지 이동 대신 좌측 오프캔바스로 상세 표시
+  if (isDesktop.value) detailId.value = id;
+  else router.push({ path: `/shops/${id}` });
 }
 </script>
 
@@ -95,7 +101,7 @@ function openShop(id: number) {
 
       <div class="workspace">
       <div class="sticky-zone" :class="{ collapsed }">
-        <div class="filter-panel">
+        <div class="filter-panel map-filter">
           <div class="search-row">
             <input
               v-model="store.query"
@@ -140,21 +146,38 @@ function openShop(id: number) {
         </section>
       </div>
 
-      <section class="shop-results" aria-label="공개된 샵 목록">
-        <div class="results-heading">
-          <p>샵 목록</p>
-          <input
-            v-model="store.query"
-            class="shop-search side-search"
-            type="search"
-            placeholder="동·샵 검색"
-            aria-label="동·샵 검색"
-          />
+      <div class="side-col">
+        <div class="filter-panel side-filter">
+          <div class="search-row">
+            <input
+              v-model="store.query"
+              class="shop-search"
+              type="search"
+              placeholder="동 이름이나 샵 이름으로 검색"
+              aria-label="동·샵 검색"
+            />
+          </div>
+          <DongFilter />
         </div>
-        <ShopList @select="openShop" />
-      </section>
+        <section class="shop-results" aria-label="공개된 샵 목록">
+          <div class="results-heading">
+            <p>샵 목록</p>
+          </div>
+          <ShopList @select="openShop" />
+        </section>
+      </div>
       </div>
     </section>
+
+    <Transition name="panel">
+      <div v-if="detailId !== null" class="panel-layer" @keydown.esc="detailId = null">
+        <div class="panel-scrim" @click="detailId = null" />
+        <aside class="detail-panel" role="dialog" aria-modal="true" aria-label="샵 상세">
+          <button class="panel-close" aria-label="상세 닫기" @click="detailId = null">✕</button>
+          <ShopDetailBody :id="detailId" panel @close="detailId = null" />
+        </aside>
+      </div>
+    </Transition>
   </main>
 </template>
 
@@ -218,22 +241,41 @@ h1 em { color: #4e9564; font-style: normal; }.intro-copy { max-width: 440px; mar
 .shop-results { margin-top: 16px; overflow: hidden; border-radius: 24px; animation: enter .8s .08s cubic-bezier(.16, 1, .3, 1) both; align-self: start; }
 .results-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 14px 11px; }
 .results-heading p { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -.04em; }
-.side-search { display: none; }
+/* 모바일에서는 지도 컬럼의 필터만 사용 — 사이드 필터는 데스크톱 전용 */
+.side-filter { display: none; }
+.side-col { display: contents; }
+.panel-layer { position: fixed; inset: 0; z-index: 60; }
+.panel-scrim { position: absolute; inset: 0; background: rgba(24, 38, 29, .34); backdrop-filter: blur(2px); }
+.detail-panel {
+  position: absolute; top: 0; bottom: 0; left: 0; width: min(460px, 94vw);
+  overflow-y: auto; background: #f8f5ec;
+  box-shadow: 24px 0 70px -20px rgba(30, 50, 36, .45);
+}
+.panel-close {
+  position: absolute; top: 10px; right: 10px; z-index: 2; width: 40px; height: 40px;
+  border: 1px solid rgba(51, 91, 62, .2); border-radius: 50%;
+  background: rgba(255, 255, 255, .88); color: #3c5c48; font-size: 15px;
+  box-shadow: 0 6px 16px rgba(50, 80, 58, .18); cursor: pointer;
+}
+.panel-enter-active, .panel-leave-active { transition: opacity .3s ease; }
+.panel-enter-active .detail-panel, .panel-leave-active .detail-panel { transition: transform .38s cubic-bezier(.16, 1, .3, 1); }
+.panel-enter-from, .panel-leave-to { opacity: 0; }
+.panel-enter-from .detail-panel, .panel-leave-to .detail-panel { transform: translateX(-100%); }
 @keyframes enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 @media (min-width: 760px) { .home { padding-top: 32px; }.discovery-intro { padding-bottom: 34px; }.sticky-zone { border-radius: 28px; }.filter-panel { border-radius: 28px 28px 0 0; }.map-panel { border-radius: 0 0 28px 28px; }.shop-results { border-radius: 28px; } }
-/* 데스크톱: 지도(필터) 좌측 고정 + 목록 우측 스크롤 */
+/* 데스크톱: 전폭 지도 좌측 + 우측 사이드(검색·동필터·목록) */
 @media (min-width: 1024px) {
-  .discovery-shell { max-width: 1280px; }
-  .workspace { display: grid; grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr); gap: 18px; align-items: start; }
+  .discovery-shell { max-width: none; }
+  .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 18px; align-items: start; }
   .sticky-zone { top: 14px; display: flex; flex-direction: column; height: calc(100dvh - 28px); }
   .sticky-zone.collapsed { height: auto; }
-  .shop-results { margin-top: 0; max-height: calc(100dvh - 28px); overflow-y: auto; }
-  /* 검색창은 목록 컬럼으로 — 지도 컬럼의 검색 입력은 숨김 */
-  .search-row .shop-search { display: none; }
-  .search-row { justify-content: flex-end; }
-  .side-search { display: block; max-width: 240px; min-height: 38px; padding: 6px 12px; font-size: 13px; }
+  /* 지도 컬럼의 모바일 필터는 숨기고 사이드 컬럼 필터 사용 */
+  .map-filter { display: none; }
+  .side-col { position: sticky; top: 14px; display: flex; flex-direction: column; gap: 14px; max-height: calc(100dvh - 28px); }
+  .side-filter { display: block; flex-shrink: 0; padding: 12px 0 10px; border-radius: 24px; }
+  .shop-results { margin-top: 0; flex: 1; min-height: 0; overflow-y: auto; }
   /* 지도를 남은 높이 전부 채움 */
-  .map-panel { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .map-panel { flex: 1; display: flex; flex-direction: column; min-height: 0; border-radius: 24px; }
   .map-area { flex: 1; min-height: 0; display: flex; }
   .workspace :deep(.map-wrap) { flex: 1; height: auto; min-height: 0; }
 }
