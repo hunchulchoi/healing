@@ -4,6 +4,7 @@ import './dark.css';
 import { applyTheme } from './theme';
 import { createPinia } from 'pinia';
 import { createRouter, createWebHistory } from 'vue-router';
+import { scrollBehavior } from './scrollBehavior';
 import App from './App.vue';
 import LandingView from './views/LandingView.vue';
 import HomeView from './views/HomeView.vue';
@@ -11,6 +12,7 @@ import ShopDetailView from './views/ShopDetailView.vue';
 
 const router = createRouter({
   history: createWebHistory(),
+  scrollBehavior,
   routes: [
     { path: '/', component: HomeView },
     { path: '/map', component: HomeView },
