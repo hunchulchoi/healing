@@ -150,7 +150,7 @@ function openShop(id: number) {
 </template>
 
 <style scoped>
-.home { position: relative; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; padding: 12px 14px 14px; color: #20382b; background: #f5f1e8; }
+.home { position: relative; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; padding: 10px 0 0; color: #20382b; background: #f5f1e8; }
 .home::before { position: fixed; inset: 0; z-index: 0; content: ''; pointer-events: none; opacity: .03; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 .ambient { position: absolute; z-index: 0; width: 360px; height: 360px; border-radius: 50%; filter: blur(72px); pointer-events: none; }
 .ambient-one { top: -180px; right: -150px; background: rgba(130, 185, 141, .28); }
@@ -159,7 +159,7 @@ function openShop(id: number) {
 .discovery-shell { position: relative; z-index: 1; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .topnav {
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
-  padding: 4px 0 10px;
+  padding: 2px 12px 8px;
 }
 .brand { display: inline-flex; align-items: center; gap: 9px; margin-right: 4px; color: #20382b; text-decoration: none; font-weight: 650; letter-spacing: -.04em; font-size: 18px; }
 .brand img { filter: drop-shadow(0 8px 18px rgba(104, 183, 133, .24)); }
@@ -179,10 +179,13 @@ function openShop(id: number) {
 .shop-search::placeholder { color: #7e8f83; }
 .shop-search:focus { outline: 2px solid rgba(91, 154, 112, .55); outline-offset: 1px; }
 /* 워크스페이스가 남은 뷰포트를 채움 — 지도·목록은 각자 내부 스크롤/고정 */
-.workspace { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
-.map-col { height: 40dvh; display: flex; flex-direction: column; }
-.map-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 24px; }
+.workspace { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+/* 모바일: 지도 좌우 패딩 없이 전폭, 남은 높이 전부 차지 */
+.map-col { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.map-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 0; border-left: 0; border-right: 0; }
 .workspace.collapsed .map-col { display: none; }
+/* 지도 접힘 시 목록이 남은 공간 전부 사용 */
+.workspace.collapsed .shop-results { flex: 1; max-height: none; }
 .map-meta { display: flex; align-items: center; justify-content: space-between; padding: 13px 17px; }
 .result-count { margin: 0; color: #294534; font-size: 14px; font-weight: 650; letter-spacing: -.02em; }
 .map-meta span { color: #73917b; font-size: 10px; font-weight: 700; letter-spacing: .12em; }
@@ -204,7 +207,8 @@ function openShop(id: number) {
 .retry {
   padding: 7px 13px; min-height: 36px; border: 1px solid rgba(255,255,255,.24); border-radius: 999px; background: transparent; color: inherit; font-size: 12px;
 }
-.shop-results { flex: 1; min-height: 0; overflow-y: auto; border-radius: 24px; }
+/* 모바일: 목록은 3개 행 높이만 — 나머지는 내부 스크롤, 지도가 남은 공간을 채움 */
+.shop-results { flex: 0 0 auto; max-height: 266px; margin: 0 8px 8px; overflow-y: auto; border-radius: 20px; }
 .results-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 14px 11px; }
 .results-heading p { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -.04em; }
 .panel-layer { position: fixed; inset: 0; z-index: 60; }
@@ -224,13 +228,16 @@ function openShop(id: number) {
 .panel-enter-active .detail-panel, .panel-leave-active .detail-panel { transition: transform .38s cubic-bezier(.16, 1, .3, 1); }
 .panel-enter-from, .panel-leave-to { opacity: 0; }
 .panel-enter-from .detail-panel, .panel-leave-to .detail-panel { transform: translateX(-100%); }
-@media (min-width: 760px) { .map-panel, .shop-results { border-radius: 28px; } }
 /* 데스크톱: 전폭 지도 좌측 + 우측 목록 컬럼 — 검색·동 필터는 nav에 상주 */
 @media (min-width: 1024px) {
+  .home { padding: 14px 18px; }
+  .topnav { padding: 4px 2px 12px; }
   .topnav :deep(.dong-filter) { flex: 1 1 auto; padding: 0; }
   .zone-toggle { display: none; } /* 데스크톱에서 지도 접기 불필요 */
   .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 18px; align-items: stretch; }
   .map-col { height: auto; }
+  .map-panel { border: 1px solid rgba(51, 91, 62, .14); border-radius: 28px; }
+  .shop-results { flex: 1; min-height: 0; max-height: none; margin: 0; border-radius: 28px; }
   .workspace.collapsed .map-col { display: block; } /* 접힘 상태 무시 */
 }
 </style>
