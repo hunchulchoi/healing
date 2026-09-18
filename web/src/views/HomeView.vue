@@ -6,7 +6,6 @@ import InstallHint from '../components/InstallHint.vue';
 import MapView from '../components/MapView.vue';
 import ShopDetailBody from '../components/ShopDetailBody.vue';
 import ShopList from '../components/ShopList.vue';
-import { useDesktop } from '../useDesktop';
 import { useShopsStore } from '../stores/shops';
 import { KakaoMapProvider } from '../map/KakaoMapProvider';
 import type { MapProvider } from '../map/MapProvider';
@@ -17,8 +16,7 @@ const router = useRouter();
 const provider = ref<MapProvider | null>(null);
 const geoDenied = ref(false);
 const collapsed = ref(false);
-const isDesktop = useDesktop();
-const detailId = ref<number | null>(null); // 데스크톱 오프캔바스 상세
+const detailId = ref<number | null>(null); // 오프캔바스 상세
 
 onMounted(async () => {
   // URL /dong/:code 동 코드 복원 — 개인정보·GPS 좌표는 URL에 저장하지 않음
@@ -68,9 +66,8 @@ function retryAll() {
 }
 
 function openShop(id: number) {
-  // 데스크톱은 페이지 이동 대신 좌측 오프캔바스로 상세 표시
-  if (isDesktop.value) detailId.value = id;
-  else router.push({ path: `/shops/${id}` });
+  // 모든 뷰포트에서 페이지 이동 대신 좌측 오프캔바스로 상세 표시
+  detailId.value = id;
 }
 </script>
 

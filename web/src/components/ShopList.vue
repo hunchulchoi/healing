@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue';
 import { useShopsStore } from '../stores/shops';
-import { useDesktop } from '../useDesktop';
 
 const store = useShopsStore();
-const isDesktop = useDesktop();
 const listEl = ref<HTMLElement>();
 const emit = defineEmits<{ select: [id: number] }>();
 
@@ -13,9 +11,9 @@ function selectShop(id: number) {
   emit('select', id);
 }
 
-// 데스크톱에서는 링크 이동 대신 부모의 오프캔바스가 상세를 연다
+// 상세는 부모의 오프캔바스가 연다 — 수식키(새 탭) 클릭만 기본 링크 이동 허용
 function onLinkClick(id: number, e: MouseEvent) {
-  if (isDesktop.value) e.preventDefault();
+  if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) e.preventDefault();
   selectShop(id);
 }
 

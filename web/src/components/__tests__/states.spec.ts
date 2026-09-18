@@ -387,7 +387,7 @@ describe('demo banner + filter restore', () => {
     vi.unstubAllGlobals();
   });
 
-  it('navigates to the detail page on mobile viewport', async () => {
+  it('opens shop detail in the off-canvas on mobile too (no page navigation)', async () => {
     stubDesktop(false);
     const { fetchShops } = await import('../../api');
     vi.mocked(fetchShops).mockResolvedValue([
@@ -408,8 +408,8 @@ describe('demo banner + filter restore', () => {
     await flushPromises();
     await w.find('.shop-item').trigger('click');
     await flushPromises();
-    expect(router.currentRoute.value.path).toBe('/shops/7');
-    expect(w.find('.detail-panel').exists()).toBe(false);
+    expect(router.currentRoute.value.path).toBe('/');
+    expect(w.find('.detail-panel').exists()).toBe(true);
     w.unmount();
     vi.unstubAllGlobals();
   });
