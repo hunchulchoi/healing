@@ -10,8 +10,8 @@
 ## 구조
 
 - `stores/shops.ts` — regions/shops/dongCode/selectedId/loading/error. `setDong` 재조회 + 선택 해제, `select` 공유 상태
-- `components/MapView.vue` — provider 마운트, shops 변경→setMarkers, selectedId→focus, marker click→store.select, SDK 실패 시 목록 fallback(SCR-U-05)
-- `components/ShopList.vue` — 항목 클릭→select(마커 포커스), 링크→상세, 빈 결과 문구
+- `components/MapView.vue` — provider 마운트, shops 변경→setMarkers, selectedId→focus, marker click→store.select, SDK 실패 시 목록 fallback(SCR-U-05). `photo` 있는 샵은 CustomOverlay 원형 사진 마커(44px, 클릭→상세 동일)
+- `components/ShopList.vue` — 항목 클릭→select(마커 포커스), 링크→상세, 빈 결과 문구. `photo` 키 있으면 52px 썸네일(`/photos/{key}`)
 - `components/DongFilter.vue` — 전체/동 버튼, 선택 시 지도·목록 동시 갱신
 - `views/HomeView.vue` — 홈. 위치 버튼 ⊕: 기기 위치로 지도 중심 이동만(서버 전송 없음, EX-09). 키 없으면 provider=null → 목록만
 - `views/ShopDetailView.vue` — 사진 갤러리·상호·동·주소·요일별 영업시간(휴무·메모, HH:mm:ss→HH:mm 절단)·소개(pre-wrap/overflow-wrap)·미니 지도·고정 전화 버튼. 비공개/미존재 → "찾을 수 없는 페이지"(SCR-U-08). 라우트 파라미터 변경 시 재로딩.
