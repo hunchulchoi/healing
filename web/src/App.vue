@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onBeforeUnmount, ref } from 'vue';
 import DemoBanner from './components/DemoBanner.vue';
-import ThemeToggle from './components/ThemeToggle.vue';
 
 const updateReady = ref(false);
 const offline = ref(typeof navigator !== 'undefined' && !navigator.onLine);
@@ -25,7 +24,6 @@ onBeforeUnmount(() => {
 
 <template>
   <DemoBanner />
-  <ThemeToggle />
   <div v-if="updateReady" class="update-toast" role="status">
     새 버전이 있습니다.
     <button @click="reload">새로고침</button>

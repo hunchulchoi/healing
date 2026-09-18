@@ -14,6 +14,7 @@ const route = useRoute();
 const router = useRouter();
 const provider = ref<MapProvider | null>(null);
 const geoDenied = ref(false);
+const collapsed = ref(false);
 const showIntro = computed(() => route.path !== '/map'); // /map은 집중형 탐색 — 히어로 반복 제거
 
 onMounted(async () => {
@@ -95,11 +96,21 @@ function openShop(id: number) {
               placeholder="동 이름이나 샵 이름으로 검색"
               aria-label="동·샵 검색"
             />
+            <button
+              class="zone-toggle"
+              :aria-expanded="!collapsed"
+              aria-controls="collapsible-zone"
+              @click="collapsed = !collapsed"
+            >
+              {{ collapsed ? '필터·지도 펼치기 ▾' : '접기 ▴' }}
+            </button>
           </div>
-          <DongFilter />
+          <div id="collapsible-zone" v-show="!collapsed">
+            <DongFilter />
+          </div>
         </div>
 
-        <section class="map-panel" aria-label="지도 탐색">
+        <section v-show="!collapsed" class="map-panel" aria-label="지도 탐색">
           <div class="map-meta">
             <p class="result-count" aria-live="polite">
               {{ store.loading ? '업체를 불러오는 중…' : `공개된 샵 ${store.visibleShops.length}개` }}
@@ -153,9 +164,15 @@ h1 em { color: #4e9564; font-style: normal; }.intro-copy { max-width: 440px; mar
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 24px 70px -32px rgba(65, 79, 57, .25);
 }
 .filter-panel { padding: 12px 0 8px; border-bottom: 0; border-radius: 24px 24px 0 0; }
-.search-row { padding: 2px 14px 8px; }
+.search-row { display: flex; gap: 8px; align-items: center; padding: 2px 14px 8px; }
+.zone-toggle {
+  flex-shrink: 0; min-height: 44px; padding: 0 14px;
+  border: 1px solid rgba(51, 91, 62, .3); border-radius: 12px;
+  background: rgba(255, 255, 255, .5); color: #3c5c48; font-size: 12px; font-weight: 600;
+  white-space: nowrap;
+}
 .shop-search {
-  width: 100%; box-sizing: border-box; min-height: 44px; padding: 9px 14px;
+  flex: 1; min-width: 0; box-sizing: border-box; min-height: 44px; padding: 9px 14px;
   border: 1px solid rgba(51, 91, 62, .3); border-radius: 12px; background: rgba(255, 255, 255, .72);
   color: #20382b; font-size: 14px;
 }

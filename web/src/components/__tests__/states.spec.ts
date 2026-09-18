@@ -317,4 +317,23 @@ describe('demo banner + filter restore', () => {
     expect(zone.find('.map-panel').exists()).toBe(true);
     w.unmount();
   });
+
+  it('sticky zone collapses and expands via toggle', async () => {
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: HomeView }] });
+    router.push('/');
+    await router.isReady();
+    const w = mount(HomeView, { global: { plugins: [router], stubs: { MapView: true, InstallHint: true, ShopList: true } } });
+    const toggle = w.find('.zone-toggle');
+    expect(toggle.exists()).toBe(true);
+    expect(w.find('.map-panel').isVisible()).toBe(true);
+    await toggle.trigger('click');
+    await flushPromises();
+    expect(w.find('.map-panel').attributes('style')).toContain('display: none');
+    expect(w.find('#collapsible-zone').attributes('style')).toContain('display: none');
+    expect(w.find('.shop-search').isVisible()).toBe(true);
+    await w.find('.zone-toggle').trigger('click');
+    await flushPromises();
+    expect(w.find('.map-panel').attributes('style') ?? '').not.toContain('display: none');
+    w.unmount();
+  });
 });

@@ -37,4 +37,16 @@ describe('theme', () => {
     expect(getTheme()).toBe('auto');
     expect(document.documentElement.dataset.theme).toBeUndefined();
   });
+
+  it('app hides the theme toggle for now', async () => {
+    const { default: App } = await import('../App.vue');
+    const { createRouter, createMemoryHistory } = await import('vue-router');
+    const { createPinia } = await import('pinia');
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: { template: '<div />' } }] });
+    router.push('/');
+    await router.isReady();
+    const w = mount(App, { global: { plugins: [router, createPinia()], stubs: { DemoBanner: true, InstallHint: true } } });
+    expect(w.findComponent(ThemeToggle).exists()).toBe(false);
+    w.unmount();
+  });
 });
