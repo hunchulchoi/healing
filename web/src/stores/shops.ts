@@ -20,8 +20,8 @@ export const useShopsStore = defineStore('shops', {
       const q = s.query.trim().toLowerCase();
       if (!q) return s.shops;
       return s.shops.filter((x) =>
-        [x.name, x.dong_name, x.address, x.road_address ?? '']
-          .some((f) => f.toLowerCase().includes(q)));
+        [x.name, x.dong_name, x.address, x.road_address]
+          .some((f) => (f ?? '').toLowerCase().includes(q)));
     },
   },
   actions: {

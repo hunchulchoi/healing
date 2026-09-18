@@ -6,15 +6,29 @@ declare global {
 }
 
 // 카카오 지도 Web SDK 어댑터. 키는 VITE_KAKAO_MAP_KEY — JS 키(도메인 제한) 사용, 비밀키 아님.
+function esc(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+}
+
 export function photoMarkerContent(s: ShopListItem): string {
-  const title = s.name.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  const title = esc(s.name);
   return `<img class="photo-marker" src="/photos/${s.photo}" alt="${title}" title="${title}">`;
+}
+
+// 마커 클릭 시 표시되는 정보 카드 — 카드 클릭이 상세 진입(onInfoSelect)
+export function infoCardContent(s: ShopListItem): string {
+  return `<button type="button" class="info-card"><strong>${esc(s.name)}</strong>` +
+    `<span>${esc(s.dong_name)}</span><span>📞 ${esc(s.phone)}</span>` +
+    `<em>상세 보기 →</em></button>`;
 }
 
 export class KakaoMapProvider implements MapProvider {
   private map: any = null;
   private markers = new Map<number, any>();
+  private shops = new Map<number, ShopListItem>();
+  private infoOverlay: any = null;
   private selectCb: (id: number) => void = () => {};
+  private infoCb: (id: number) => void = () => {};
 
   constructor(private key: string) {}
 
@@ -31,13 +45,16 @@ export class KakaoMapProvider implements MapProvider {
     const kakao = window.kakao;
     this.markers.forEach((m) => m.setMap(null));
     this.markers.clear();
+    this.shops.clear();
+    this.hideInfo();
     for (const s of shops) {
+      this.shops.set(s.id, s);
       if (s.lat == null || s.lng == null) continue;
       const position = new kakao.maps.LatLng(s.lat, s.lng);
       if (s.photo) {
         const el = document.createElement('div');
         el.innerHTML = photoMarkerContent(s);
-        el.addEventListener('click', () => this.selectCb(s.id));
+        el.addEventListener('click', () => this.pick(s.id));
         const overlay = new kakao.maps.CustomOverlay({ map: this.map, position, content: el });
         this.markers.set(s.id, overlay);
         continue;
@@ -47,9 +64,38 @@ export class KakaoMapProvider implements MapProvider {
         position,
         title: s.name,
       });
-      kakao.maps.event.addListener(marker, 'click', () => this.selectCb(s.id));
+      kakao.maps.event.addListener(marker, 'click', () => this.pick(s.id));
       this.markers.set(s.id, marker);
     }
+  }
+
+  // 마커 클릭: 목록 선택(=스크롤 포커스) + 정보 카드 표시. 상세 진입은 카드 클릭.
+  private pick(id: number): void {
+    this.selectCb(id);
+    this.showInfo(id);
+  }
+
+  private showInfo(id: number): void {
+    const kakao = window.kakao;
+    const s = this.shops.get(id);
+    const marker = this.markers.get(id);
+    if (!s || !marker || !this.map) return;
+    this.hideInfo();
+    const el = document.createElement('div');
+    el.innerHTML = infoCardContent(s);
+    el.addEventListener('click', () => this.infoCb(id));
+    this.infoOverlay = new kakao.maps.CustomOverlay({
+      map: this.map,
+      position: marker.getPosition(),
+      content: el,
+      yAnchor: 1.35,
+      zIndex: 10,
+    });
+  }
+
+  private hideInfo(): void {
+    this.infoOverlay?.setMap(null);
+    this.infoOverlay = null;
   }
 
   fitBounds(shops: ShopListItem[]): void {
@@ -77,7 +123,12 @@ export class KakaoMapProvider implements MapProvider {
     this.selectCb = cb;
   }
 
+  onInfoSelect(cb: (id: number) => void): void {
+    this.infoCb = cb;
+  }
+
   destroy(): void {
+    this.hideInfo();
     this.markers.clear();
     this.map = null;
   }

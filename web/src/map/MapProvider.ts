@@ -8,5 +8,6 @@ export interface MapProvider {
   fitBounds(shops: ShopListItem[]): void;
   focus(shopId: number): void;
   onMarkerSelect(cb: (shopId: number) => void): void;
+  onInfoSelect(cb: (shopId: number) => void): void;
   destroy(): void;
 }

@@ -24,6 +24,7 @@ function fakeProvider(overrides: Partial<MapProvider> = {}): MapProvider {
     fitBounds: vi.fn(),
     focus: vi.fn(),
     onMarkerSelect: vi.fn(),
+    onInfoSelect: vi.fn(),
     destroy: vi.fn(),
     ...overrides,
   };
@@ -325,12 +326,14 @@ describe('demo banner + filter restore', () => {
     const w = mount(HomeView, { global: { plugins: [router], stubs: { MapView: true, InstallHint: true, ShopList: true } } });
     const toggle = w.find('.zone-toggle');
     expect(toggle.exists()).toBe(true);
+    expect(toggle.text()).toContain('▲');
     expect(w.find('.map-panel').isVisible()).toBe(true);
     await toggle.trigger('click');
     await flushPromises();
     expect(w.find('.map-panel').attributes('style')).toContain('display: none');
     expect(w.find('#collapsible-zone').attributes('style')).toContain('display: none');
     expect(w.find('.shop-search').isVisible()).toBe(true);
+    expect(w.find('.zone-toggle').text()).toContain('▼');
     await w.find('.zone-toggle').trigger('click');
     await flushPromises();
     expect(w.find('.map-panel').attributes('style') ?? '').not.toContain('display: none');

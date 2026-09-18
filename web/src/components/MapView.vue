@@ -20,10 +20,8 @@ async function mountMap() {
   failed.value = false;
   try {
     await props.provider.mount(el.value);
-    props.provider.onMarkerSelect((id) => {
-      store.select(id);
-      emit('select', id);
-    });
+    props.provider.onMarkerSelect((id) => store.select(id)); // 마커 클릭 = 목록 포커스
+    props.provider.onInfoSelect((id) => emit('select', id)); // 정보 카드 클릭 = 상세 진입
     props.provider.setMarkers(store.visibleShops);
     props.provider.fitBounds(store.visibleShops);
   } catch {

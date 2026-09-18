@@ -1,17 +1,27 @@
 <script setup lang="ts">
+import { nextTick, ref, watch } from 'vue';
 import { useShopsStore } from '../stores/shops';
 
 const store = useShopsStore();
+const listEl = ref<HTMLElement>();
 const emit = defineEmits<{ select: [id: number] }>();
 
 function selectShop(id: number) {
   store.select(id);
   emit('select', id);
 }
+
+// 마커 클릭 등 외부 선택 시 해당 항목으로 스크롤 포커스
+watch(() => store.selectedId, async (id) => {
+  if (id == null) return;
+  await nextTick();
+  listEl.value?.querySelector('.shop-item.selected')
+    ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+});
 </script>
 
 <template>
-  <ul class="shop-list" aria-live="polite" aria-label="샵 목록">
+  <ul ref="listEl" class="shop-list" aria-live="polite" aria-label="샵 목록">
     <li
       v-for="s in store.visibleShops"
       :key="s.id"

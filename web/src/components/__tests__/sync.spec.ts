@@ -21,17 +21,20 @@ const router = createRouter({
   routes: [{ path: '/shops/:id', component: { template: '<div/>' } }],
 });
 
-function fakeProvider(): MapProvider & { calls: string[]; emitSelect: (id: number) => void } {
+function fakeProvider(): MapProvider & { calls: string[]; emitSelect: (id: number) => void; emitInfo: (id: number) => void } {
   const calls: string[] = [];
   let onSelect: (id: number) => void = () => {};
+  let onInfo: (id: number) => void = () => {};
   return {
     calls,
     emitSelect: (id) => onSelect(id),
+    emitInfo: (id) => onInfo(id),
     async mount() { calls.push('mount'); },
     setMarkers(shops) { calls.push('setMarkers:' + shops.length); },
     fitBounds(shops) { calls.push('fitBounds:' + shops.length); },
     focus(id) { calls.push('focus:' + id); },
     onMarkerSelect(cb) { onSelect = cb; },
+    onInfoSelect(cb) { onInfo = cb; },
     destroy() { calls.push('destroy'); },
   };
 }
@@ -68,7 +71,7 @@ describe('map-list sync', () => {
     expect(list.findAll('.shop-item')[0].classes()).toContain('selected');
   });
 
-  it('emits the selected shop so the discovery page can open its detail', async () => {
+  it('marker click selects in list without opening detail; info click opens detail', async () => {
     setActivePinia(createPinia());
     const store = useShopsStore();
     await store.loadShops();
@@ -78,9 +81,42 @@ describe('map-list sync', () => {
 
     provider.emitSelect(1);
     await map.vm.$nextTick();
-
-    expect(map.emitted('select')).toEqual([[1]]);
     expect(store.selectedId).toBe(1);
+    expect(map.emitted('select')).toBeUndefined(); // 정보 버블 클릭 전엔 상세 미이동
+
+    provider.emitInfo(1);
+    await map.vm.$nextTick();
+    expect(map.emitted('select')).toEqual([[1]]);
+  });
+
+  it('scrolls the selected list item into view on marker select', async () => {
+    setActivePinia(createPinia());
+    const store = useShopsStore();
+    await store.loadShops();
+    const provider = fakeProvider();
+    mount(MapView, { props: { provider } });
+    const list = mount(ShopList, { global: { plugins: [router] } });
+    await flushPromises(); // provider.mount 완료 → onMarkerSelect 등록
+    const spy = vi.fn();
+    Element.prototype.scrollIntoView = spy;
+    provider.emitSelect(2);
+    await flushPromises();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('narrows map markers by search query', async () => {
+    setActivePinia(createPinia());
+    const store = useShopsStore();
+    const provider = fakeProvider();
+    mount(MapView, { props: { provider } });
+    await store.loadShops();
+    await new Promise(r => setTimeout(r));
+    provider.calls.length = 0;
+
+    store.query = '테라피';
+    await new Promise(r => setTimeout(r));
+    expect(provider.calls).toContain('setMarkers:1');
+    expect(provider.calls).toContain('fitBounds:1');
   });
 
   it('markers refresh when shops change', async () => {

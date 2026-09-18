@@ -99,10 +99,11 @@ function openShop(id: number) {
             <button
               class="zone-toggle"
               :aria-expanded="!collapsed"
+              :aria-label="collapsed ? '필터·지도 펼치기' : '필터·지도 접기'"
               aria-controls="collapsible-zone"
               @click="collapsed = !collapsed"
             >
-              {{ collapsed ? '필터·지도 펼치기 ▾' : '접기 ▴' }}
+              {{ collapsed ? '▼' : '▲' }}
             </button>
           </div>
           <div id="collapsible-zone" v-show="!collapsed">
