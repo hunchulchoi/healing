@@ -346,6 +346,19 @@ describe('demo banner + filter restore', () => {
     w.unmount();
   });
 
+  it('has a search input inside the shop results column (desktop placement)', async () => {
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: HomeView }] });
+    router.push('/');
+    await router.isReady();
+    const w = mount(HomeView, { global: { plugins: [router], stubs: { MapView: true, DongFilter: true, InstallHint: true, ShopList: true } } });
+    const side = w.find('.shop-results .side-search');
+    expect(side.exists()).toBe(true);
+    await side.setValue('테라피');
+    const store = useShopsStore();
+    expect(store.query).toBe('테라피');
+    w.unmount();
+  });
+
   it('sticky zone collapses and expands via toggle', async () => {
     const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: HomeView }] });
     router.push('/');

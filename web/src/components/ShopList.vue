@@ -11,9 +11,9 @@ function selectShop(id: number) {
   emit('select', id);
 }
 
-// 마커 클릭 등 외부 선택 시 해당 항목으로 스크롤 포커스
+// 마커 클릭 등 스크롤이 필요한 선택 시 해당 항목으로 이동 (호버 선택은 제외)
 watch(() => store.selectedId, async (id) => {
-  if (id == null) return;
+  if (id == null || !store.selectScroll) return;
   await nextTick();
   listEl.value?.querySelector('.shop-item.selected')
     ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -29,6 +29,7 @@ watch(() => store.selectedId, async (id) => {
       :class="{ selected: s.id === store.selectedId }"
       :aria-current="s.id === store.selectedId ? 'true' : undefined"
       @click="selectShop(s.id)"
+      @mouseenter="store.select(s.id, false)"
     >
       <RouterLink :to="`/shops/${s.id}`" class="shop-link" @click.stop="selectShop(s.id)"
         @keydown.space.prevent="selectShop(s.id)">

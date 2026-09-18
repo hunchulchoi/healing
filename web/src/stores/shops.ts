@@ -8,6 +8,7 @@ export const useShopsStore = defineStore('shops', {
     dongCode: undefined as string | undefined,
     query: '',
     selectedId: null as number | null,
+    selectScroll: true as boolean,
     loading: false,
     slow: false,
     error: null as string | null,
@@ -58,8 +59,9 @@ export const useShopsStore = defineStore('shops', {
       this.dongCode = code || undefined;
       await this.loadShops();
     },
-    select(id: number | null) {
+    select(id: number | null, scroll = true) {
       this.selectedId = id;
+      this.selectScroll = scroll;
     },
   },
 });

@@ -104,6 +104,24 @@ describe('map-list sync', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('list hover focuses the map marker without scrolling the list', async () => {
+    setActivePinia(createPinia());
+    const store = useShopsStore();
+    await store.loadShops();
+    const provider = fakeProvider();
+    mount(MapView, { props: { provider } });
+    const list = mount(ShopList, { global: { plugins: [router] } });
+    await flushPromises();
+    const scrollSpy = vi.fn();
+    Element.prototype.scrollIntoView = scrollSpy;
+
+    await list.findAll('.shop-item')[1].trigger('mouseenter');
+    await flushPromises();
+    expect(provider.calls).toContain('focus:2'); // 마커로 지도 포커스
+    expect(store.selectedId).toBe(2);
+    expect(scrollSpy).not.toHaveBeenCalled(); // 호버 선택은 목록 스크롤 이동 안 함
+  });
+
   it('narrows map markers by search query', async () => {
     setActivePinia(createPinia());
     const store = useShopsStore();

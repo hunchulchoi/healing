@@ -143,7 +143,13 @@ function openShop(id: number) {
       <section class="shop-results" aria-label="공개된 샵 목록">
         <div class="results-heading">
           <p>샵 목록</p>
-          <span>목록에서 골라 상세 정보를 확인하세요</span>
+          <input
+            v-model="store.query"
+            class="shop-search side-search"
+            type="search"
+            placeholder="동·샵 검색"
+            aria-label="동·샵 검색"
+          />
         </div>
         <ShopList @select="openShop" />
       </section>
@@ -210,16 +216,24 @@ h1 em { color: #4e9564; font-style: normal; }.intro-copy { max-width: 440px; mar
   padding: 7px 13px; min-height: 36px; border: 1px solid rgba(255,255,255,.24); border-radius: 999px; background: transparent; color: inherit; font-size: 12px;
 }
 .shop-results { margin-top: 16px; overflow: hidden; border-radius: 24px; animation: enter .8s .08s cubic-bezier(.16, 1, .3, 1) both; align-self: start; }
-.results-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 18px 18px 13px; }
-.results-heading p { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -.04em; }.results-heading span { color: #78907e; font-size: 11px; text-align: right; }
+.results-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 14px 11px; }
+.results-heading p { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -.04em; }
+.side-search { display: none; }
 @keyframes enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 @media (min-width: 760px) { .home { padding-top: 32px; }.discovery-intro { padding-bottom: 34px; }.sticky-zone { border-radius: 28px; }.filter-panel { border-radius: 28px 28px 0 0; }.map-panel { border-radius: 0 0 28px 28px; }.shop-results { border-radius: 28px; } }
 /* 데스크톱: 지도(필터) 좌측 고정 + 목록 우측 스크롤 */
 @media (min-width: 1024px) {
   .discovery-shell { max-width: 1280px; }
   .workspace { display: grid; grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr); gap: 18px; align-items: start; }
-  .sticky-zone { top: 14px; }
+  .sticky-zone { top: 14px; display: flex; flex-direction: column; max-height: calc(100dvh - 28px); }
   .shop-results { margin-top: 0; max-height: calc(100dvh - 28px); overflow-y: auto; }
-  .workspace :deep(.map-wrap) { height: min(72vh, 660px); }
+  /* 검색창은 목록 컬럼으로 — 지도 컬럼의 검색 입력은 숨김 */
+  .search-row .shop-search { display: none; }
+  .search-row { justify-content: flex-end; }
+  .side-search { display: block; max-width: 240px; min-height: 38px; padding: 6px 12px; font-size: 13px; }
+  /* 지도를 남은 높이 전부 채움 */
+  .map-panel { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .map-area { flex: 1; min-height: 0; display: flex; }
+  .workspace :deep(.map-wrap) { flex: 1; height: auto; min-height: 0; }
 }
 </style>
