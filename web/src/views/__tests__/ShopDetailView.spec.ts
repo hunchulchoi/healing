@@ -74,6 +74,11 @@ describe('ShopDetailView', () => {
     expect(ext.attributes('href')).toContain('126.77');
   });
 
+  it('shows phone icon in the call CTA', async () => {
+    const { w } = await render();
+    expect(w.find('a.call').text()).toContain('📞');
+  });
+
   it('renders a tel: call CTA even for demo test numbers', async () => {
     const { fetchShop } = await import('../../api');
     vi.mocked(fetchShop).mockResolvedValueOnce({ ...baseShop, phone: '0507-0000-0001' });

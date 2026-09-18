@@ -25,7 +25,7 @@ function selectShop(id: number) {
         <img v-if="s.photo" class="thumb" :src="`/photos/${s.photo}`" :alt="`${s.name} 사진`" loading="lazy" />
         <strong>{{ s.name }}</strong>
         <span class="addr">{{ s.road_address || s.address }}</span>
-        <span class="phone">{{ s.phone }}</span>
+        <span class="phone"><span aria-hidden="true">📞</span> {{ s.phone }}</span>
       </RouterLink>
     </li>
     <li v-if="store.loading" class="state loading-state" aria-label="불러오는 중">
@@ -55,10 +55,10 @@ function selectShop(id: number) {
 <style scoped>
 .shop-list { list-style: none; margin: 0; padding: 0; }
 .shop-item { border-top: 1px solid rgba(52, 93, 62, .12); transition: background .4s cubic-bezier(.16, 1, .3, 1); }.shop-item.selected { background: rgba(139, 190, 145, .18); }
-.shop-link { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 3px 12px; padding: 15px 18px; color: #294532; text-decoration: none; transition: transform .4s cubic-bezier(.16, 1, .3, 1); }
+.shop-link { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px 10px; padding: 9px 14px; color: #294532; text-decoration: none; transition: transform .4s cubic-bezier(.16, 1, .3, 1); }
 .shop-link:not(:has(.thumb)) { grid-template-columns: minmax(0, 1fr) auto; }
 .shop-link:hover { transform: translateX(3px); }.shop-link strong { font-size: 15px; letter-spacing: -.025em; }.shop-link::after { align-self: center; content: '→'; color: #4f8d61; font-size: 17px; }
-.thumb { grid-column: 1; grid-row: 1 / 4; width: 52px; height: 52px; object-fit: cover; border-radius: 12px; align-self: center; background: rgba(90, 120, 98, .12); }
+.thumb { grid-column: 1; grid-row: 1 / 4; width: 44px; height: 44px; object-fit: cover; border-radius: 10px; align-self: center; background: rgba(90, 120, 98, .12); }
 .addr, .phone { display: block; font-size: 12px; color: #6b7e70; }.addr { grid-column: 2; }.phone { grid-column: 2; color: #548063; }.state { padding: 28px 24px; text-align: center; color: #6d7d71; }
 .shop-link:not(:has(.thumb)) .addr, .shop-link:not(:has(.thumb)) .phone { grid-column: 1; }
 .empty-icon { font-size: 28px; margin: 0 0 6px; }

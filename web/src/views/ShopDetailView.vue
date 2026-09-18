@@ -111,8 +111,8 @@ onBeforeUnmount(() => miniMap?.destroy());
       <p class="dong">{{ shop.dong_name }}</p>
       <p class="addr">{{ shop.road_address || shop.address }}</p>
 
-      <a v-if="callable" :href="`tel:${shop.phone}`" class="call">전화하기 {{ shop.phone }}</a>
-      <p v-else class="phone-text">{{ shop.phone }}</p>
+      <a v-if="callable" :href="`tel:${shop.phone}`" class="call"><span aria-hidden="true">📞</span> 전화하기 {{ shop.phone }}</a>
+      <p v-else class="phone-text"><span aria-hidden="true">📞</span> {{ shop.phone }}</p>
 
       <section v-if="sortedHours.length" class="hours">
         <h2>영업시간</h2>

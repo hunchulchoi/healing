@@ -293,4 +293,28 @@ describe('demo banner + filter restore', () => {
     expect(w.find('img.thumb').exists()).toBe(false);
     w.unmount();
   });
+
+  it('shows a phone icon on the list phone row', () => {
+    const store = useShopsStore();
+    store.shops = [
+      { id: 1, name: '가상A', lat: null, lng: null, address: 'a', phone: '0507-1', dong_code: '1', dong_name: '동' },
+    ];
+    const w = mount(ShopList, { global: { stubs: { RouterLink: { template: '<a><slot /></a>' } } } });
+    expect(w.find('.phone').text()).toContain('📞');
+    w.unmount();
+  });
+
+  it('keeps search+map inside a sticky zone and drops the dong question label', async () => {
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: HomeView }] });
+    router.push('/');
+    await router.isReady();
+    const w = mount(HomeView, { global: { plugins: [router], stubs: { MapView: true, DongFilter: true, InstallHint: true, ShopList: true } } });
+    expect(w.text()).not.toContain('어느 동');
+    expect(w.find('.filter-label').exists()).toBe(false);
+    const zone = w.find('.sticky-zone');
+    expect(zone.exists()).toBe(true);
+    expect(zone.find('.filter-panel').exists()).toBe(true);
+    expect(zone.find('.map-panel').exists()).toBe(true);
+    w.unmount();
+  });
 });

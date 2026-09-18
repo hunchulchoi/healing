@@ -85,39 +85,40 @@ function openShop(id: number) {
         <p class="intro-copy">동네별 마사지·스파·테라피 샵을 지도와 목록으로 함께 살펴보세요.</p>
       </header>
 
-      <div class="filter-panel">
-        <p class="filter-label">어느 동을 찾고 계세요?</p>
-        <div class="search-row">
-          <input
-            v-model="store.query"
-            class="shop-search"
-            type="search"
-            placeholder="동 이름이나 샵 이름으로 검색"
-            aria-label="동·샵 검색"
-          />
+      <div class="sticky-zone">
+        <div class="filter-panel">
+          <div class="search-row">
+            <input
+              v-model="store.query"
+              class="shop-search"
+              type="search"
+              placeholder="동 이름이나 샵 이름으로 검색"
+              aria-label="동·샵 검색"
+            />
+          </div>
+          <DongFilter />
         </div>
-        <DongFilter />
-      </div>
 
-      <section class="map-panel" aria-label="지도 탐색">
-        <div class="map-meta">
-          <p class="result-count" aria-live="polite">
-            {{ store.loading ? '업체를 불러오는 중…' : `공개된 샵 ${store.visibleShops.length}개` }}
-          </p>
-          <span>MAP VIEW</span>
-        </div>
-        <div v-if="geoDenied" class="geo-banner" role="alert">
-          위치 권한이 거부되었습니다. 위의 동 버튼으로 지역을 직접 선택하세요.
-        </div>
-        <div v-if="store.error" class="error-banner" role="alert">
-          데이터를 불러오는 중 오류가 발생했습니다.
-          <button class="retry" @click="retryAll">다시 시도</button>
-        </div>
-        <div class="map-area">
-          <MapView :provider="provider" @select="openShop" />
-          <button class="locate" aria-label="현재 위치" @click="locate">⌾</button>
-        </div>
-      </section>
+        <section class="map-panel" aria-label="지도 탐색">
+          <div class="map-meta">
+            <p class="result-count" aria-live="polite">
+              {{ store.loading ? '업체를 불러오는 중…' : `공개된 샵 ${store.visibleShops.length}개` }}
+            </p>
+            <span>MAP VIEW</span>
+          </div>
+          <div v-if="geoDenied" class="geo-banner" role="alert">
+            위치 권한이 거부되었습니다. 위의 동 버튼으로 지역을 직접 선택하세요.
+          </div>
+          <div v-if="store.error" class="error-banner" role="alert">
+            데이터를 불러오는 중 오류가 발생했습니다.
+            <button class="retry" @click="retryAll">다시 시도</button>
+          </div>
+          <div class="map-area">
+            <MapView :provider="provider" @select="openShop" />
+            <button class="locate" aria-label="현재 위치" @click="locate">⌾</button>
+          </div>
+        </section>
+      </div>
 
       <section class="shop-results" aria-label="공개된 샵 목록">
         <div class="results-heading">
@@ -144,14 +145,15 @@ function openShop(id: number) {
 h1 { margin: 0; font-size: clamp(32px, 7vw, 54px); line-height: 1.13; letter-spacing: -.065em; font-weight: 680; word-break: keep-all; }
 h1 em { color: #4e9564; font-style: normal; }.intro-copy { max-width: 440px; margin: 15px 0 0; color: #627468; font-size: 14px; line-height: 1.7; word-break: keep-all; }
 .filter-panel, .map-panel, .shop-results { border: 1px solid rgba(51, 91, 62, .14); background: rgba(255, 255, 252, .76); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 24px 70px -32px rgba(65, 79, 57, .25); }
-.filter-panel {
-  position: sticky; top: 0; z-index: 30; padding: 16px 0 10px;
-  border-radius: 24px 24px 0 0; border-bottom: 0;
+.sticky-zone {
+  position: sticky; top: 0; z-index: 30;
+  border-radius: 24px;
   background: rgba(255, 255, 252, .88);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 24px 70px -32px rgba(65, 79, 57, .25);
 }
-.filter-label { margin: 0 17px 4px; color: #53665a; font-size: 12px; font-weight: 600; }
-.search-row { padding: 4px 14px 8px; }
+.filter-panel { padding: 12px 0 8px; border-bottom: 0; border-radius: 24px 24px 0 0; }
+.search-row { padding: 2px 14px 8px; }
 .shop-search {
   width: 100%; box-sizing: border-box; min-height: 44px; padding: 9px 14px;
   border: 1px solid rgba(51, 91, 62, .3); border-radius: 12px; background: rgba(255, 255, 255, .72);
@@ -183,5 +185,5 @@ h1 em { color: #4e9564; font-style: normal; }.intro-copy { max-width: 440px; mar
 .results-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 18px 18px 13px; }
 .results-heading p { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -.04em; }.results-heading span { color: #78907e; font-size: 11px; text-align: right; }
 @keyframes enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
-@media (min-width: 760px) { .home { padding-top: 32px; }.discovery-intro { padding-bottom: 34px; }.filter-panel { border-radius: 28px 28px 0 0; }.map-panel { border-radius: 0 0 28px 28px; }.shop-results { border-radius: 28px; } }
+@media (min-width: 760px) { .home { padding-top: 32px; }.discovery-intro { padding-bottom: 34px; }.sticky-zone { border-radius: 28px; }.filter-panel { border-radius: 28px 28px 0 0; }.map-panel { border-radius: 0 0 28px 28px; }.shop-results { border-radius: 28px; } }
 </style>
