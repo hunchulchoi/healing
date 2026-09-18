@@ -96,18 +96,18 @@ function openShop(id: number) {
         <button
           class="zone-toggle"
           :aria-expanded="!collapsed"
-          :aria-label="collapsed ? '지도 펼치기' : '지도 접기'"
-          aria-controls="map-panel"
+          :aria-label="collapsed ? '동 필터 펼치기' : '동 필터 접기'"
+          aria-controls="nav-dong-filter"
           @click="collapsed = !collapsed"
         >
           {{ collapsed ? '▼' : '▲' }}
         </button>
-        <DongFilter />
+        <DongFilter id="nav-dong-filter" v-show="!collapsed" />
       </nav>
 
-      <div class="workspace" :class="{ collapsed }">
+      <div class="workspace">
       <div class="map-col">
-        <section v-show="!collapsed" id="map-panel" class="map-panel" aria-label="지도 탐색">
+        <section id="map-panel" class="map-panel" aria-label="지도 탐색">
           <div class="map-meta">
             <p class="result-count" aria-live="polite">
               {{ store.loading ? '업체를 불러오는 중…' : `공개된 샵 ${store.visibleShops.length}개` }}
@@ -183,9 +183,6 @@ function openShop(id: number) {
 /* 모바일: 지도 좌우 패딩 없이 전폭, 남은 높이 전부 차지 */
 .map-col { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .map-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 0; border-left: 0; border-right: 0; }
-.workspace.collapsed .map-col { display: none; }
-/* 지도 접힘 시 목록이 남은 공간 전부 사용 */
-.workspace.collapsed .shop-results { flex: 1; max-height: none; }
 .map-meta { display: flex; align-items: center; justify-content: space-between; padding: 13px 17px; }
 .result-count { margin: 0; color: #294534; font-size: 14px; font-weight: 650; letter-spacing: -.02em; }
 .map-meta span { color: #73917b; font-size: 10px; font-weight: 700; letter-spacing: .12em; }
@@ -238,6 +235,5 @@ function openShop(id: number) {
   .map-col { height: auto; }
   .map-panel { border: 1px solid rgba(51, 91, 62, .14); border-radius: 28px; }
   .shop-results { flex: 1; min-height: 0; max-height: none; margin: 0; border-radius: 28px; }
-  .workspace.collapsed .map-col { display: block; } /* 접힘 상태 무시 */
 }
 </style>

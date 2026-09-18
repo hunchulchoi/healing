@@ -414,24 +414,24 @@ describe('demo banner + filter restore', () => {
     vi.unstubAllGlobals();
   });
 
-  it('map collapses and expands via nav toggle', async () => {
+  it('dong filter collapses via nav toggle while the map stays visible', async () => {
     const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: HomeView }] });
     router.push('/');
     await router.isReady();
-    const w = mount(HomeView, { global: { plugins: [router], stubs: { MapView: true, InstallHint: true, ShopList: true } } });
+    const w = mount(HomeView, { global: { plugins: [router], stubs: { MapView: true, DongFilter: true, InstallHint: true, ShopList: true } } });
     const toggle = w.find('.zone-toggle');
     expect(toggle.exists()).toBe(true);
     expect(toggle.text()).toContain('▲');
     expect(w.find('.map-panel').isVisible()).toBe(true);
     await toggle.trigger('click');
     await flushPromises();
-    expect(w.find('.map-panel').attributes('style')).toContain('display: none');
-    expect(w.find('.workspace').classes()).toContain('collapsed');
+    expect(w.find('dong-filter-stub').attributes('style')).toContain('display: none');
+    expect(w.find('.map-panel').isVisible()).toBe(true); // 지도는 유지
     expect(w.find('.shop-search').isVisible()).toBe(true);
     expect(w.find('.zone-toggle').text()).toContain('▼');
     await w.find('.zone-toggle').trigger('click');
     await flushPromises();
-    expect(w.find('.map-panel').attributes('style') ?? '').not.toContain('display: none');
+    expect(w.find('dong-filter-stub').attributes('style') ?? '').not.toContain('display: none');
     w.unmount();
   });
 });
