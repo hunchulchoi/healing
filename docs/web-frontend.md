@@ -39,7 +39,7 @@
 - 테마: `theme.ts` auto/light/dark + `ThemeToggle` 구현 보존 — 현재는 `applyTheme('light')` 핀 + 토글 미마운트로 다크 일시 비노출(복원: `initTheme()` + `<ThemeToggle />` 재배치)
 - 목록 로딩은 스켈레톤 shimmer 행(4개) — reduced-motion 시 정지, 3초+ 지연 시 느림 안내 유지
 - 검색창+동 칩+지도는 `.sticky-zone`으로 묶여 sticky top:0 + blur 배경(`.home`은 overflow:clip — hidden이면 sticky 무력화). 목록만 스크롤됨. `.zone-toggle`로 칩+지도 접기(v-show, 검색창은 유지)
-- 데스크톱(≥1024px): `.workspace` grid 3fr/2fr — 좌측 sticky-zone(필터+지도, 지도 72vh), 우측 샵 목록 독립 스크롤(max-height 100dvh). shell 1280px. 모바일은 기존 세로 스택 유지
+- 데스크톱(≥1024px): `.workspace` grid 3fr/2fr — 좌측 sticky-zone(동 칩+지도, 지도는 남은 뷰포트 높이 전부 채움), 우측 샵 목록 독립 스크롤(max-height 100dvh). 검색 입력은 목록 헤더의 `.side-search`로 이동(모바일은 기존 위치). shell 1280px. 목록 hover 시 `select(id, scroll=false)` → 지도 panTo 포커스(목록 스크롤 점프 없음)
 
 ## 테스트
 
