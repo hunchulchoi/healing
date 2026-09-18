@@ -10,7 +10,7 @@
 ## 구조
 
 - `stores/shops.ts` — regions/shops/dongCode/selectedId/loading/error. `setDong` 재조회 + 선택 해제, `select` 공유 상태
-- `components/MapView.vue` — provider 마운트, shops 변경→setMarkers, selectedId→focus, marker click→store.select, SDK 실패 시 목록 fallback(SCR-U-05). `photo` 있는 샵은 CustomOverlay 원형 사진 마커(44px, 클릭→상세 동일)
+- `components/MapView.vue` — provider 마운트, shops 변경→setMarkers, selectedId→focus, SDK 실패 시 목록 fallback(SCR-U-05). `photo` 있는 샵은 CustomOverlay 원형 사진 마커(44px). 마커 클릭=store.select(목록 scrollIntoView 포커스)+info-card 버블 표시, 카드 클릭(onInfoSelect)=상세 진입
 - `components/ShopList.vue` — 항목 클릭→select(마커 포커스), 링크→상세, 빈 결과 문구. `photo` 키 있으면 52px 썸네일(`/photos/{key}`)
 - `components/DongFilter.vue` — 전체/동 버튼, 선택 시 지도·목록 동시 갱신
 - `views/HomeView.vue` — 홈. 위치 버튼 ⊕: 기기 위치로 지도 중심 이동만(서버 전송 없음, EX-09). 키 없으면 provider=null → 목록만
