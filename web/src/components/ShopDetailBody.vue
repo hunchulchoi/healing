@@ -138,11 +138,11 @@ onBeforeUnmount(() => miniMap?.destroy());
         <div ref="mapEl" class="mini-map" aria-label="샵 위치 지도" />
         <p class="coord">위치: {{ shop.lat.toFixed(4) }}, {{ shop.lng.toFixed(4) }}</p>
         <a
-          class="ext-map"
+          class="ext-map ext-map-btn"
           :href="`https://map.kakao.com/link/map/${encodeURIComponent(shop.name)},${shop.lat},${shop.lng}`"
           target="_blank"
           rel="noopener noreferrer"
-        >카카오맵에서 보기</a>
+        >카카오맵 열기 ↗</a>
       </div>
 
       <div class="actions">
@@ -187,6 +187,12 @@ h2 { font-size: 16px; margin: 20px 0 8px; }
 .intro p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .coord { font-size: 12px; color: #767676; }
 .ext-map { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; color: #3B7C5F; font-size: 14px; font-weight: 600; text-decoration: none; }
+/* 보조 액션 버튼 — 전화 CTA(채움)와 구분되는 아웃라인 스타일 */
+.ext-map-btn {
+  justify-content: center; width: 100%; margin-top: 8px; padding: 0 16px;
+  border: 1.5px solid #3B7C5F; border-radius: 8px; background: #fff;
+}
+.ext-map-btn:active { background: #eef5f0; }
 .actions { margin-top: 20px; }
 .back { display: inline-flex; align-items: center; min-height: 44px; color: #3B7C5F; text-decoration: none; }
 button.back, button.back-top, button.back-btn { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }

@@ -74,6 +74,14 @@ describe('ShopDetailView', () => {
     expect(ext.attributes('href')).toContain('126.77');
   });
 
+  it('renders the kakao map link as a distinct secondary button', async () => {
+    const { w } = await render();
+    const ext = w.find('.ext-map');
+    expect(ext.classes()).toContain('ext-map-btn');
+    expect(ext.text()).toContain('카카오맵 열기');
+    expect(ext.classes()).not.toContain('call');
+  });
+
   it('shows phone icon in the call CTA', async () => {
     const { w } = await render();
     expect(w.find('a.call').text()).toContain('📞');
