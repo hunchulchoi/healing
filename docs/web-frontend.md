@@ -38,8 +38,8 @@
 - GPS 권한 없이 동 필터·지도 탐색 동작
 - 테마: `theme.ts` auto/light/dark + `ThemeToggle` 구현 보존 — 현재는 `applyTheme('light')` 핀 + 토글 미마운트로 다크 일시 비노출(복원: `initTheme()` + `<ThemeToggle />` 재배치)
 - 목록 로딩은 스켈레톤 shimmer 행(4개) — reduced-motion 시 정지, 3초+ 지연 시 느림 안내 유지
-- 검색창+동 칩+지도는 `.sticky-zone`으로 묶여 sticky top:0 + blur 배경(`.home`은 overflow:clip — hidden이면 sticky 무력화). 목록만 스크롤됨. `.zone-toggle`로 칩+지도 접기(v-show, 검색창은 유지)
-- 데스크톱(≥1024px): `.workspace` grid `minmax(0,1fr) 400px`, shell `max-width:none` 전폭 — 좌측 sticky-zone은 지도만(`.map-filter` 숨김, `height: calc(100dvh - 28px)` 고정 — `.map`이 absolute라 auto 높이는 0으로 붕괴; `.collapsed` 시 auto로 복귀), 우측 `.side-col`(sticky) = `.side-filter`(검색+동 칩)+`.shop-results` 독립 스크롤. 목록 hover 시 `select(id, scroll=false)` → 지도 panTo + 정보 카드 미리보기(`previewInfo`), mouseleave는 `select(null)` → `hidePreview`. 마커 클릭으로 열린 카드는 pinned — 미리보기가 덮지 않음. 마커 자체 hover도 미리보기 표시. 사진 마커는 녹색 보더+흰 링, 포커스된 마커는 `.active`(확대+앰버 링)로 강조
+- 단일 페이지 레이아웃: `.home`이 `height:100dvh` flex column + `overflow:hidden` — 페이지 자체 스크롤 없음. `.topnav`(로고+검색창+`.zone-toggle`+동 칩, flex-wrap) 아래 `.workspace`가 남은 뷰포트를 채움. 히어로 카피(LOCAL DISCOVERY/내 주변 힐링)는 제거, `/`와 `/map` 모두 동일 nav. 모바일: `.map-col` 40dvh + 목록 `flex:1` 내부 스크롤. `.zone-toggle`로 지도 접기(목록 전폭, 데스크톱에선 토글 숨김)
+- 데스크톱(≥1024px): `.workspace` grid `minmax(0,1fr) 400px` — 좌측 지도 전체 높이(grid stretch → `.map-col` auto, flex chain으로 `.map-wrap`까지 채움), 우측 `.shop-results` 독립 스크롤. 목록 hover 시 `select(id, scroll=false)` → 지도 panTo + 정보 카드 미리보기(`previewInfo`), mouseleave는 `select(null)` → `hidePreview`. 마커 클릭으로 열린 카드는 pinned — 미리보기가 덮지 않음. 마커 자체 hover도 미리보기 표시. 사진 마커는 녹색 보더+흰 링, 포커스된 마커는 `.active`(확대+앰버 링)로 강조
 - 데스크톱 상세는 페이지 이동 대신 좌측 오프캔바스(`.detail-panel`, scrim+slide-in, ✕/ESC/배경 클릭/`close` 이벤트로 닫기). `useDesktop()`(matchMedia ≥1024px)로 분기 — `openShop`이 오프캔바스 열고 `ShopList` 링크는 preventDefault. 모바일은 기존 `/shops/:id` 라우트 이동 유지. 상세 본문은 `ShopDetailBody.vue`로 추출(`panel` prop 시 뒤로가기 링크 → close 버튼, `.call` fixed → static)하고 `ShopDetailView`는 얇은 래퍼
 
 ## 테스트
