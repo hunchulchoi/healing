@@ -55,7 +55,10 @@ export class KakaoMapProvider implements MapProvider {
         const el = document.createElement('div');
         el.innerHTML = photoMarkerContent(s);
         el.addEventListener('click', () => this.pick(s.id));
-        const overlay = new kakao.maps.CustomOverlay({ map: this.map, position, content: el });
+        const overlay = new kakao.maps.CustomOverlay({
+          map: this.map, position, content: el,
+          xAnchor: 0.5, yAnchor: 0.5, // 사진 중심이 좌표에 오도록
+        });
         this.markers.set(s.id, overlay);
         continue;
       }
@@ -88,7 +91,8 @@ export class KakaoMapProvider implements MapProvider {
       map: this.map,
       position: marker.getPosition(),
       content: el,
-      yAnchor: 1.35,
+      xAnchor: 0.5,
+      yAnchor: 1.4, // 마커(44px) 위에 카드 하단이 오도록
       zIndex: 10,
     });
   }
