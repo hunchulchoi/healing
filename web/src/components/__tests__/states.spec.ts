@@ -271,4 +271,26 @@ describe('demo banner + filter restore', () => {
     expect(w.find('.result-count').text()).toContain('2개');
     w.unmount();
   });
+
+  it('renders photo thumbnail in list when shop has photo key', () => {
+    const store = useShopsStore();
+    store.shops = [
+      { id: 1, name: '가상A', lat: null, lng: null, address: 'a', phone: '0507-1', dong_code: '1', dong_name: '동', photo: 'seed/shop-01.jpg' },
+    ];
+    const w = mount(ShopList, { global: { stubs: { RouterLink: { template: '<a><slot /></a>' } } } });
+    const img = w.find('img.thumb');
+    expect(img.exists()).toBe(true);
+    expect(img.attributes('src')).toBe('/photos/seed/shop-01.jpg');
+    w.unmount();
+  });
+
+  it('omits thumbnail when photo is null', () => {
+    const store = useShopsStore();
+    store.shops = [
+      { id: 1, name: '가상A', lat: null, lng: null, address: 'a', phone: '0507-1', dong_code: '1', dong_name: '동', photo: null },
+    ];
+    const w = mount(ShopList, { global: { stubs: { RouterLink: true } } });
+    expect(w.find('img.thumb').exists()).toBe(false);
+    w.unmount();
+  });
 });

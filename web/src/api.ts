@@ -17,6 +17,7 @@ export interface ShopListItem {
   phone: string;
   dong_code: string;
   dong_name: string;
+  photo?: string | null;
 }
 
 export interface ShopDetail extends ShopListItem {

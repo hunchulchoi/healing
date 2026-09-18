@@ -6,6 +6,11 @@ declare global {
 }
 
 // 카카오 지도 Web SDK 어댑터. 키는 VITE_KAKAO_MAP_KEY — JS 키(도메인 제한) 사용, 비밀키 아님.
+export function photoMarkerContent(s: ShopListItem): string {
+  const title = s.name.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  return `<img class="photo-marker" src="/photos/${s.photo}" alt="${title}" title="${title}">`;
+}
+
 export class KakaoMapProvider implements MapProvider {
   private map: any = null;
   private markers = new Map<number, any>();
@@ -28,9 +33,18 @@ export class KakaoMapProvider implements MapProvider {
     this.markers.clear();
     for (const s of shops) {
       if (s.lat == null || s.lng == null) continue;
+      const position = new kakao.maps.LatLng(s.lat, s.lng);
+      if (s.photo) {
+        const el = document.createElement('div');
+        el.innerHTML = photoMarkerContent(s);
+        el.addEventListener('click', () => this.selectCb(s.id));
+        const overlay = new kakao.maps.CustomOverlay({ map: this.map, position, content: el });
+        this.markers.set(s.id, overlay);
+        continue;
+      }
       const marker = new kakao.maps.Marker({
         map: this.map,
-        position: new kakao.maps.LatLng(s.lat, s.lng),
+        position,
         title: s.name,
       });
       kakao.maps.event.addListener(marker, 'click', () => this.selectCb(s.id));

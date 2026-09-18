@@ -70,6 +70,16 @@ class PublicFilterTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void listIncludesPrimaryPhotoKey() throws Exception {
+        var res = mvc.perform(get("/api/shops")).andExpect(status().isOk()).andReturn();
+        List<java.util.Map<String, Object>> items = com.jayway.jsonpath.JsonPath.read(
+                res.getResponse().getContentAsString(), "$");
+        assertThat(items).isNotEmpty();
+        assertThat(items).allSatisfy(i ->
+                assertThat((String) i.get("photo")).isNotBlank());
+    }
+
+    @Test
     void listAndDetailExposeSameShopSet() throws Exception {
         var res = mvc.perform(get("/api/shops")).andReturn();
         List<Integer> ids = com.jayway.jsonpath.JsonPath.read(

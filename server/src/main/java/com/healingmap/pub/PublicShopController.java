@@ -29,7 +29,9 @@ public class PublicShopController {
     public List<Map<String, Object>> shops(@RequestParam(required = false) String dong) {
         StringBuilder sql = new StringBuilder(
                 "SELECT s.id, s.name, s.lat, s.lng, s.address, s.road_address, s.phone, " +
-                "r.code AS dong_code, r.name AS dong_name " +
+                "r.code AS dong_code, r.name AS dong_name, " +
+                "(SELECT p.storage_key FROM shop_photos p WHERE p.shop_id=s.id " +
+                " ORDER BY p.is_primary DESC, p.sort_order LIMIT 1) AS photo " +
                 "FROM shops s JOIN regions r ON s.region_id=r.id " +
                 "WHERE s.status='PUBLISHED' AND r.is_visible");
         List<Object> args = new ArrayList<>();

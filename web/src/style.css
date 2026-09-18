@@ -23,3 +23,11 @@ a { color: #2F6349; }
 }
 /* 동적 콘텐츠 스크린리더 통지 */
 [aria-live] { min-height: 1em; }
+/* 지도 사진 마커 — 카카오 CustomOverlay 콘텐츠 (scoped 아님) */
+.photo-marker {
+  width: 44px; height: 44px; object-fit: cover; display: block;
+  border-radius: 50%; border: 2px solid #fff;
+  box-shadow: 0 2px 8px rgba(20, 40, 26, .35);
+  transform: translate(-50%, -50%);
+  cursor: pointer; background: #dfe8e0;
+}
