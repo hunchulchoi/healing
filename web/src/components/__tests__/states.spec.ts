@@ -371,6 +371,7 @@ describe('demo banner + filter restore', () => {
     await toggle.trigger('click');
     await flushPromises();
     expect(w.find('.map-panel').attributes('style')).toContain('display: none');
+    expect(w.find('.sticky-zone').classes()).toContain('collapsed');
     expect(w.find('#collapsible-zone').attributes('style')).toContain('display: none');
     expect(w.find('.shop-search').isVisible()).toBe(true);
     expect(w.find('.zone-toggle').text()).toContain('▼');

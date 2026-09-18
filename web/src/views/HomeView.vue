@@ -94,7 +94,7 @@ function openShop(id: number) {
       </header>
 
       <div class="workspace">
-      <div class="sticky-zone">
+      <div class="sticky-zone" :class="{ collapsed }">
         <div class="filter-panel">
           <div class="search-row">
             <input
@@ -225,7 +225,8 @@ h1 em { color: #4e9564; font-style: normal; }.intro-copy { max-width: 440px; mar
 @media (min-width: 1024px) {
   .discovery-shell { max-width: 1280px; }
   .workspace { display: grid; grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr); gap: 18px; align-items: start; }
-  .sticky-zone { top: 14px; display: flex; flex-direction: column; max-height: calc(100dvh - 28px); }
+  .sticky-zone { top: 14px; display: flex; flex-direction: column; height: calc(100dvh - 28px); }
+  .sticky-zone.collapsed { height: auto; }
   .shop-results { margin-top: 0; max-height: calc(100dvh - 28px); overflow-y: auto; }
   /* 검색창은 목록 컬럼으로 — 지도 컬럼의 검색 입력은 숨김 */
   .search-row .shop-search { display: none; }
