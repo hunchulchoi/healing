@@ -36,9 +36,9 @@
 - 동 버튼·초기 로드 시 `MapProvider.fitBounds`로 지도 범위를 결과 좌표에 맞춤. 단일 업소는 level 4 + panTo, 0개/무좌표면 현재 뷰 유지
 - 목록에서 벗어난 선택 자동 해제
 - GPS 권한 없이 동 필터·지도 탐색 동작
-- 테마: `theme.ts` auto/light/dark — localStorage + `<html data-theme>`, 우상단 `ThemeToggle`(◐ auto→☾ dark→☀ light 순환). 시스템 다크는 `dark.css`의 prefers-color-scheme 블록이 처리
+- 테마: `theme.ts` auto/light/dark + `ThemeToggle` 구현 보존 — 현재는 `applyTheme('light')` 핀 + 토글 미마운트로 다크 일시 비노출(복원: `initTheme()` + `<ThemeToggle />` 재배치)
 - 목록 로딩은 스켈레톤 shimmer 행(4개) — reduced-motion 시 정지, 3초+ 지연 시 느림 안내 유지
-- 검색창+동 칩+지도는 `.sticky-zone`으로 묶여 sticky top:0 + blur 배경(`.home`은 overflow:clip — hidden이면 sticky 무력화). 목록만 스크롤됨
+- 검색창+동 칩+지도는 `.sticky-zone`으로 묶여 sticky top:0 + blur 배경(`.home`은 overflow:clip — hidden이면 sticky 무력화). 목록만 스크롤됨. `.zone-toggle`로 칩+지도 접기(v-show, 검색창은 유지)
 
 ## 테스트
 
