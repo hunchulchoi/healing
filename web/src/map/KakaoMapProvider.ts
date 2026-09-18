@@ -28,7 +28,8 @@ export class KakaoMapProvider implements MapProvider {
   private markerEls = new Map<number, HTMLElement>();
   private shops = new Map<number, ShopListItem>();
   private infoOverlay: any = null;
-  private infoPinned = false; // 마커 클릭으로 고정된 카드 — 호버 미리보기가 덮지 않음
+  private infoPinned = false; // 마커 클릭으로 고정된 카드 — 같은 카드의 호버 미리보기만 차단
+  private infoId: number | null = null;
   private selectCb: (id: number) => void = () => {};
   private infoCb: (id: number) => void = () => {};
 
@@ -89,9 +90,10 @@ export class KakaoMapProvider implements MapProvider {
     this.infoPinned = true;
   }
 
-  // 목록·마커 호버 미리보기 — 고정 카드가 있으면 덮지 않음
+  // 목록·마커 호버 미리보기 — 같은 샵의 고정 카드만 유지, 다른 샵은 미리보기로 전환
   previewInfo(id: number): void {
-    if (this.infoPinned) return;
+    if (this.infoPinned && this.infoId === id) return;
+    this.infoPinned = false;
     this.showInfo(id);
   }
 
@@ -108,6 +110,7 @@ export class KakaoMapProvider implements MapProvider {
     const el = document.createElement('div');
     el.innerHTML = infoCardContent(s);
     el.addEventListener('click', () => this.infoCb(id));
+    this.infoId = id;
     this.infoOverlay = new kakao.maps.CustomOverlay({
       map: this.map,
       position: marker.getPosition(),
@@ -122,6 +125,7 @@ export class KakaoMapProvider implements MapProvider {
     this.infoOverlay?.setMap(null);
     this.infoOverlay = null;
     this.infoPinned = false;
+    this.infoId = null;
   }
 
   fitBounds(shops: ShopListItem[]): void {

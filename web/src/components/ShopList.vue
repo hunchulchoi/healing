@@ -38,13 +38,13 @@ watch(() => store.selectedId, async (id) => {
       @mouseenter="store.select(s.id, false)"
       @mouseleave="store.select(null)"
     >
-      <RouterLink :to="`/shops/${s.id}`" class="shop-link" @click.stop="onLinkClick(s.id, $event)"
+      <a :href="`/shops/${s.id}`" class="shop-link" @click.stop="onLinkClick(s.id, $event)"
         @keydown.space.prevent="selectShop(s.id)">
         <img v-if="s.photo" class="thumb" :src="`/photos/${s.photo}`" :alt="`${s.name} 사진`" loading="lazy" />
         <strong>{{ s.name }}</strong>
         <span class="addr">{{ s.road_address || s.address }}</span>
         <span class="phone"><span aria-hidden="true">📞</span> {{ s.phone }}</span>
-      </RouterLink>
+      </a>
     </li>
     <li v-if="store.loading" class="state loading-state" aria-label="불러오는 중">
       <div v-for="i in 4" :key="i" class="skel-item" aria-hidden="true">
