@@ -36,6 +36,8 @@ function fakeProvider(overrides: Partial<MapProvider> = {}): MapProvider {
     setMarkers: vi.fn(),
     fitBounds: vi.fn(),
     focus: vi.fn(),
+    previewInfo: vi.fn(),
+    hidePreview: vi.fn(),
     onMarkerSelect: vi.fn(),
     onInfoSelect: vi.fn(),
     destroy: vi.fn(),

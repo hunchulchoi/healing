@@ -25,10 +25,17 @@ a { color: #2F6349; }
 [aria-live] { min-height: 1em; }
 /* 지도 사진 마커 — 카카오 CustomOverlay 콘텐츠 (scoped 아님) */
 .photo-marker {
-  width: 44px; height: 44px; object-fit: cover; display: block;
-  border-radius: 50%; border: 2px solid #fff;
-  box-shadow: 0 2px 8px rgba(20, 40, 26, .35);
+  width: 46px; height: 46px; object-fit: cover; display: block;
+  border-radius: 50%; border: 3px solid #4f8d61;
+  box-shadow: 0 0 0 2px #fff, 0 4px 12px rgba(20, 40, 26, .45);
   cursor: pointer; background: #dfe8e0;
+  transition: transform .25s cubic-bezier(.16, 1, .3, 1), box-shadow .25s;
+}
+/* 선택(호버·클릭)된 마커 강조 */
+.photo-marker.active {
+  border-color: #2f6349;
+  box-shadow: 0 0 0 3px rgba(255, 217, 122, .95), 0 6px 16px rgba(20, 40, 26, .5);
+  transform: scale(1.18);
 }
 /* 지도 정보 카드 — 마커 클릭 시 표시, 카드 클릭=상세 진입 */
 .info-card {

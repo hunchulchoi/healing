@@ -38,6 +38,7 @@ watch(() => store.selectedId, async (id) => {
       :aria-current="s.id === store.selectedId ? 'true' : undefined"
       @click="selectShop(s.id)"
       @mouseenter="store.select(s.id, false)"
+      @mouseleave="store.select(null)"
     >
       <RouterLink :to="`/shops/${s.id}`" class="shop-link" @click.stop="onLinkClick(s.id, $event)"
         @keydown.space.prevent="selectShop(s.id)">

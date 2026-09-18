@@ -25,8 +25,10 @@ export function infoCardContent(s: ShopListItem): string {
 export class KakaoMapProvider implements MapProvider {
   private map: any = null;
   private markers = new Map<number, any>();
+  private markerEls = new Map<number, HTMLElement>();
   private shops = new Map<number, ShopListItem>();
   private infoOverlay: any = null;
+  private infoPinned = false; // 마커 클릭으로 고정된 카드 — 호버 미리보기가 덮지 않음
   private selectCb: (id: number) => void = () => {};
   private infoCb: (id: number) => void = () => {};
 
@@ -47,6 +49,7 @@ export class KakaoMapProvider implements MapProvider {
     const kakao = window.kakao;
     this.markers.forEach((m) => m.setMap(null));
     this.markers.clear();
+    this.markerEls.clear();
     this.shops.clear();
     this.hideInfo();
     for (const s of shops) {
@@ -57,11 +60,14 @@ export class KakaoMapProvider implements MapProvider {
         const el = document.createElement('div');
         el.innerHTML = photoMarkerContent(s);
         el.addEventListener('click', () => this.pick(s.id));
+        el.addEventListener('mouseenter', () => this.previewInfo(s.id));
+        el.addEventListener('mouseleave', () => this.hidePreview());
         const overlay = new kakao.maps.CustomOverlay({
           map: this.map, position, content: el,
           xAnchor: 0.5, yAnchor: 0.5, // 사진 중심이 좌표에 오도록
         });
         this.markers.set(s.id, overlay);
+        this.markerEls.set(s.id, el);
         continue;
       }
       const marker = new kakao.maps.Marker({
@@ -70,14 +76,27 @@ export class KakaoMapProvider implements MapProvider {
         title: s.name,
       });
       kakao.maps.event.addListener(marker, 'click', () => this.pick(s.id));
+      kakao.maps.event.addListener(marker, 'mouseover', () => this.previewInfo(s.id));
+      kakao.maps.event.addListener(marker, 'mouseout', () => this.hidePreview());
       this.markers.set(s.id, marker);
     }
   }
 
-  // 마커 클릭: 목록 선택(=스크롤 포커스) + 정보 카드 표시. 상세 진입은 카드 클릭.
+  // 마커 클릭: 목록 선택(=스크롤 포커스) + 정보 카드 고정. 상세 진입은 카드 클릭.
   private pick(id: number): void {
     this.selectCb(id);
     this.showInfo(id);
+    this.infoPinned = true;
+  }
+
+  // 목록·마커 호버 미리보기 — 고정 카드가 있으면 덮지 않음
+  previewInfo(id: number): void {
+    if (this.infoPinned) return;
+    this.showInfo(id);
+  }
+
+  hidePreview(): void {
+    if (!this.infoPinned) this.hideInfo();
   }
 
   private showInfo(id: number): void {
@@ -102,6 +121,7 @@ export class KakaoMapProvider implements MapProvider {
   private hideInfo(): void {
     this.infoOverlay?.setMap(null);
     this.infoOverlay = null;
+    this.infoPinned = false;
   }
 
   fitBounds(shops: ShopListItem[]): void {
@@ -122,6 +142,10 @@ export class KakaoMapProvider implements MapProvider {
   focus(shopId: number): void {
     const marker = this.markers.get(shopId);
     if (!marker || !this.map) return;
+    // 선택된 사진 마커 강조 — 지도 위에서 잘 보이도록
+    this.markerEls.forEach((el, id) => {
+      el.querySelector('.photo-marker')?.classList.toggle('active', id === shopId);
+    });
     this.map.panTo(marker.getPosition());
   }
 
@@ -136,6 +160,7 @@ export class KakaoMapProvider implements MapProvider {
   destroy(): void {
     this.hideInfo();
     this.markers.clear();
+    this.markerEls.clear();
     this.map = null;
   }
 

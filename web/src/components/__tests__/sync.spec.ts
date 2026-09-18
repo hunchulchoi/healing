@@ -33,6 +33,8 @@ function fakeProvider(): MapProvider & { calls: string[]; emitSelect: (id: numbe
     setMarkers(shops) { calls.push('setMarkers:' + shops.length); },
     fitBounds(shops) { calls.push('fitBounds:' + shops.length); },
     focus(id) { calls.push('focus:' + id); },
+    previewInfo(id) { calls.push('previewInfo:' + id); },
+    hidePreview() { calls.push('hidePreview'); },
     onMarkerSelect(cb) { onSelect = cb; },
     onInfoSelect(cb) { onInfo = cb; },
     destroy() { calls.push('destroy'); },
@@ -118,8 +120,32 @@ describe('map-list sync', () => {
     await list.findAll('.shop-item')[1].trigger('mouseenter');
     await flushPromises();
     expect(provider.calls).toContain('focus:2'); // 마커로 지도 포커스
+    expect(provider.calls).toContain('previewInfo:2'); // 호버 → 정보 레이어 미리보기
     expect(store.selectedId).toBe(2);
     expect(scrollSpy).not.toHaveBeenCalled(); // 호버 선택은 목록 스크롤 이동 안 함
+  });
+
+  it('hides the info preview when hover ends and does not preview on click select', async () => {
+    setActivePinia(createPinia());
+    const store = useShopsStore();
+    await store.loadShops();
+    const provider = fakeProvider();
+    mount(MapView, { props: { provider } });
+    const list = mount(ShopList, { global: { plugins: [router] } });
+    await flushPromises();
+
+    const item = list.findAll('.shop-item')[0];
+    await item.trigger('mouseenter');
+    await flushPromises();
+    expect(provider.calls).toContain('previewInfo:1');
+    await item.trigger('mouseleave');
+    await flushPromises();
+    expect(provider.calls).toContain('hidePreview');
+
+    provider.calls.length = 0;
+    await item.trigger('click'); // 클릭 선택은 미리보기 아님(상세로 진행)
+    await flushPromises();
+    expect(provider.calls).not.toContain('previewInfo:1');
   });
 
   it('narrows map markers by search query', async () => {

@@ -7,6 +7,9 @@ export interface MapProvider {
   setMarkers(shops: ShopListItem[]): void;
   fitBounds(shops: ShopListItem[]): void;
   focus(shopId: number): void;
+  // 호버 미리보기 정보 카드 — 마커 클릭으로 고정된 카드가 있으면 무시
+  previewInfo(shopId: number): void;
+  hidePreview(): void;
   onMarkerSelect(cb: (shopId: number) => void): void;
   onInfoSelect(cb: (shopId: number) => void): void;
   destroy(): void;

@@ -39,7 +39,11 @@ watch(() => store.visibleShops, (shops) => {
   props.provider?.fitBounds(shops); // 동 필터 변경 시 지도 범위를 결과에 맞춤
 });
 watch(() => store.selectedId, (id) => {
-  if (id != null && !failed.value) props.provider?.focus(id);
+  if (failed.value) return;
+  if (id == null) { props.provider?.hidePreview(); return; } // 호버 해제 → 미리보기 닫기
+  props.provider?.focus(id);
+  // 호버 선택(selectScroll=false)은 정보 카드 미리보기까지 표시
+  if (!store.selectScroll) props.provider?.previewInfo(id);
 });
 
 onBeforeUnmount(() => props.provider?.destroy());
