@@ -76,6 +76,13 @@ function openShop(id: number) {
     <div class="ambient ambient-two" aria-hidden="true" />
 
     <section class="discovery-shell" aria-label="힐링샵 찾기">
+      <nav v-if="!showIntro" class="topbar" aria-label="브랜드">
+        <a class="brand" href="/" aria-label="힐링맵 홈">
+          <img src="/logo-mark.svg" width="28" height="28" alt="" />
+          <span>힐링맵</span>
+        </a>
+      </nav>
+
       <header v-if="showIntro" class="discovery-intro">
         <a class="brand" href="/" aria-label="힐링맵 홈">
           <img src="/logo-mark.svg" width="38" height="38" alt="" />
@@ -152,6 +159,7 @@ function openShop(id: number) {
 .ambient-one { top: -180px; right: -150px; background: rgba(130, 185, 141, .28); }
 .ambient-two { top: 420px; left: -240px; background: rgba(215, 175, 112, .16); }
 .discovery-shell { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; }
+.topbar { padding: 4px 2px 14px; }
 .discovery-intro { padding: 2px 4px 28px; animation: enter .7s cubic-bezier(.16, 1, .3, 1) both; }
 .brand { display: inline-flex; align-items: center; gap: 9px; color: #20382b; text-decoration: none; font-weight: 650; letter-spacing: -.04em; font-size: 18px; }
 .brand img { filter: drop-shadow(0 8px 18px rgba(104, 183, 133, .24)); }

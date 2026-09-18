@@ -240,6 +240,21 @@ describe('demo banner + filter restore', () => {
     w.unmount();
   });
 
+  it('shows a compact brand bar on /map while full hero stays on /', async () => {
+    const routes = [
+      { path: '/', component: HomeView },
+      { path: '/map', component: HomeView },
+    ];
+    const router = createRouter({ history: createMemoryHistory(), routes });
+    router.push('/map');
+    await router.isReady();
+    const w = mount(HomeView, { global: { plugins: [router], stubs: { MapView: true, DongFilter: true, InstallHint: true, ShopList: true } } });
+    const bar = w.find('.topbar');
+    expect(bar.exists()).toBe(true);
+    expect(bar.text()).toContain('힐링맵');
+    w.unmount();
+  });
+
   it('hides the landing hero on /map but keeps it on /', async () => {
     const routes = [
       { path: '/', component: HomeView },
