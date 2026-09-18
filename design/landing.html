@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:image" content="https://picsum.photos/seed/healingmap-og/1200/630">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%233b7c5f'/%3E%3Ccircle cx='16' cy='13' r='5' fill='%23f4f4f5'/%3E%3Cpath d='M16 19c-4 0-7 2-7 4v1h14v-1c0-2-3-4-7-4z' fill='%23f4f4f5'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230e9aab'/%3E%3Ccircle cx='16' cy='13' r='5' fill='%23f4f4f5'/%3E%3Cpath d='M16 19c-4 0-7 2-7 4v1h14v-1c0-2-3-4-7-4z' fill='%23f4f4f5'/%3E%3C/svg%3E">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,21 +27,26 @@
           },
           colors: {
             ink: {
-              950: '#0a0a0a',
-              900: '#121212',
-              800: '#1a1a1a',
-              700: '#2a2a2a',
+              950: '#0f172a',
+              900: '#1e293b',
+              800: '#334155',
+              700: '#475569',
             },
-            sage: {
-              400: '#5fa882',
-              500: '#3b7c5f',
-              600: '#2f6349',
+            mist: {
+              50: '#f3f7f9',
+              100: '#e8f1f4',
+              200: '#d5e4ea',
+            },
+            tide: {
+              400: '#3dbdcc',
+              500: '#0e9aab',
+              600: '#0b7a88',
             },
           },
           boxShadow: {
-            glass: 'inset 0 1px 0 rgba(255,255,255,0.1)',
-            soft: '0 24px 48px -12px rgba(10,26,18,0.55)',
-            glow: '0 0 32px rgba(59,124,95,0.22)',
+            glass: 'inset 0 1px 0 rgba(255,255,255,0.7)',
+            soft: '0 20px 50px -18px rgba(14,154,171,0.18)',
+            glow: '0 0 28px rgba(14,154,171,0.25)',
           },
         },
       },
@@ -51,8 +56,8 @@
     html { scroll-behavior: smooth; }
     body {
       font-family: 'Pretendard', 'Outfit', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-      background: #0a0a0a;
-      color: #f4f4f5;
+      background: #f3f7f9;
+      color: #0f172a;
     }
     .break-keep-all { word-break: keep-all; overflow-wrap: break-word; }
     .text-balance { text-wrap: balance; }
@@ -62,25 +67,32 @@
       inset: 0;
       z-index: 60;
       pointer-events: none;
-      opacity: 0.045;
+      opacity: 0.03;
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
     .mesh {
       background:
-        radial-gradient(ellipse 80% 60% at 10% 20%, rgba(59,124,95,0.22), transparent 55%),
-        radial-gradient(ellipse 60% 50% at 90% 10%, rgba(95,168,130,0.12), transparent 50%),
-        radial-gradient(ellipse 50% 40% at 70% 80%, rgba(47,99,73,0.15), transparent 55%),
-        #0a0a0a;
+        radial-gradient(ellipse 80% 55% at 8% 18%, rgba(14,154,171,0.16), transparent 55%),
+        radial-gradient(ellipse 55% 45% at 92% 8%, rgba(61,189,204,0.14), transparent 50%),
+        radial-gradient(ellipse 50% 40% at 70% 85%, rgba(232,120,110,0.10), transparent 55%),
+        #f3f7f9;
     }
     .liquid-glass {
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.1);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.72);
+      border: 1px solid rgba(15,23,42,0.08);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 8px 24px -12px rgba(15,23,42,0.08);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    .liquid-glass-dark {
+      background: rgba(15,23,42,0.55);
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
     }
     .gradient-accent {
-      background: linear-gradient(135deg, #7ec9a4 0%, #3b7c5f 55%, #5fa882 100%);
+      background: linear-gradient(135deg, #3dbdcc 0%, #0e9aab 50%, #e8786e 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
@@ -90,7 +102,7 @@
     }
     .cta-magnetic:hover {
       transform: scale(1.02);
-      box-shadow: 0 0 32px rgba(59,124,95,0.28);
+      box-shadow: 0 0 32px rgba(14,154,171,0.28);
     }
     .cta-magnetic:active { transform: scale(0.98); }
     .cta-magnetic:hover .cta-arrow { transform: translateX(3px); }
@@ -99,7 +111,7 @@
       width: 2rem;
       height: 2rem;
       border-radius: 9999px;
-      background: rgba(0,0,0,0.18);
+      background: rgba(255,255,255,0.22);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -111,8 +123,9 @@
       transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .glass-btn:hover {
-      background: rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.95);
       transform: scale(1.02);
+      border-color: rgba(14,154,171,0.25);
     }
     .glass-btn:active { transform: scale(0.98); }
     @keyframes float {
@@ -157,11 +170,11 @@
     }
     .marquee-track:hover { animation-play-state: paused; }
     .bezel {
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.65);
+      border: 1px solid rgba(15,23,42,0.08);
       border-radius: 2rem;
       padding: 0.375rem;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 16px 40px -20px rgba(14,154,171,0.2);
     }
     .bezel-inner {
       border-radius: calc(2rem - 0.375rem);
@@ -177,17 +190,17 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
       <nav class="liquid-glass rounded-full px-4 sm:px-6 py-3 flex items-center justify-between" aria-label="주요">
         <a href="#top" class="flex items-center gap-2 group">
-          <span class="w-8 h-8 rounded-full bg-sage-500/20 border border-sage-400/30 flex items-center justify-center">
-            <iconify-icon icon="solar:map-point-bold" class="text-sage-400 text-lg"></iconify-icon>
+          <span class="w-8 h-8 rounded-full bg-tide-500/20 border border-tide-400/30 flex items-center justify-center">
+            <iconify-icon icon="solar:map-point-bold" class="text-tide-600 text-lg"></iconify-icon>
           </span>
-          <span class="font-display font-semibold tracking-tight text-white text-lg">힐링맵</span>
+          <span class="font-display font-semibold tracking-tight text-ink-950 text-lg">힐링맵</span>
         </a>
-        <div class="hidden md:flex items-center gap-8 text-sm text-zinc-400">
-          <a href="#features" class="link-quiet hover:text-white break-keep-all">기능</a>
-          <a href="#proof" class="link-quiet hover:text-white break-keep-all">이용 후기</a>
-          <a href="#cta" class="link-quiet hover:text-white break-keep-all">시작하기</a>
+        <div class="hidden md:flex items-center gap-8 text-sm text-slate-500">
+          <a href="#features" class="link-quiet hover:text-ink-950 break-keep-all">기능</a>
+          <a href="#proof" class="link-quiet hover:text-ink-950 break-keep-all">이용 후기</a>
+          <a href="#cta" class="link-quiet hover:text-ink-950 break-keep-all">시작하기</a>
         </div>
-        <a href="/map" class="cta-magnetic inline-flex items-center gap-2 bg-sage-500 hover:bg-sage-600 text-white text-sm font-semibold px-5 py-2.5 rounded-full min-h-[48px]">
+        <a href="/map" class="cta-magnetic inline-flex items-center gap-2 bg-tide-500 hover:bg-tide-600 text-white text-sm font-semibold px-5 py-2.5 rounded-full min-h-[48px]">
           지도 열기
           <span class="cta-arrow-wrap">
             <iconify-icon icon="solar:arrow-right-linear" class="cta-arrow text-base"></iconify-icon>
@@ -203,42 +216,42 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
           <div class="lg:col-span-7 space-y-8">
-            <p class="font-display text-sm sm:text-base font-semibold tracking-wide text-sage-400 break-keep-all">
+            <p class="font-display text-sm sm:text-base font-semibold tracking-wide text-tide-400 break-keep-all">
               힐링맵
             </p>
-            <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-tight text-white break-keep-all text-balance">
+            <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-tight text-ink-950 break-keep-all text-balance">
               우리 동네 힐링샵,<br>
               <span class="gradient-accent">지도로 바로 찾으세요</span>
             </h1>
-            <p class="text-base md:text-lg text-zinc-400 leading-relaxed max-w-[65ch] break-keep-all">
+            <p class="text-base md:text-lg text-slate-500 leading-relaxed max-w-[65ch] break-keep-all">
               마사지·스파·테라피 샵을 지도와 목록으로 동시에 봅니다.
               GPS 없이도 동만 고르면 되고, 전화 한 번으로 바로 예약 문의까지.
             </p>
             <div class="flex flex-col sm:flex-row gap-3 sm:gap-4">
-              <a href="/map" class="cta-magnetic inline-flex items-center justify-center gap-2 bg-sage-500 hover:bg-sage-600 text-white font-semibold px-8 py-4 text-lg rounded-full min-h-[56px] shadow-soft">
+              <a href="/map" class="cta-magnetic inline-flex items-center justify-center gap-2 bg-tide-500 hover:bg-tide-600 text-white font-semibold px-8 py-4 text-lg rounded-full min-h-[56px] shadow-soft">
                 무료로 시작하기
                 <span class="cta-arrow-wrap">
                   <iconify-icon icon="solar:arrow-right-linear" class="cta-arrow text-xl"></iconify-icon>
                 </span>
               </a>
-              <a href="#features" class="glass-btn inline-flex items-center justify-center gap-2 liquid-glass text-zinc-200 font-medium px-8 py-4 text-lg rounded-full min-h-[56px]">
-                <iconify-icon icon="solar:play-circle-linear" class="text-xl text-sage-400"></iconify-icon>
+              <a href="#features" class="glass-btn inline-flex items-center justify-center gap-2 liquid-glass text-ink-800 font-medium px-8 py-4 text-lg rounded-full min-h-[56px]">
+                <iconify-icon icon="solar:play-circle-linear" class="text-xl text-tide-600"></iconify-icon>
                 기능 살펴보기
               </a>
             </div>
             <div class="flex items-center gap-4 pt-2">
               <div class="flex -space-x-2">
-                <img src="https://i.pravatar.cc/150?u=hayoon" alt="하윤서" width="36" height="36" class="w-9 h-9 rounded-full border-2 border-ink-950" decoding="async">
-                <img src="https://i.pravatar.cc/150?u=dohyun" alt="박도현" width="36" height="36" class="w-9 h-9 rounded-full border-2 border-ink-950" decoding="async">
-                <img src="https://i.pravatar.cc/150?u=seojin" alt="이서진" width="36" height="36" class="w-9 h-9 rounded-full border-2 border-ink-950" decoding="async">
+                <img src="https://i.pravatar.cc/150?u=hayoon" alt="하윤서" width="36" height="36" class="w-9 h-9 rounded-full border-2 border-mist-50" decoding="async">
+                <img src="https://i.pravatar.cc/150?u=dohyun" alt="박도현" width="36" height="36" class="w-9 h-9 rounded-full border-2 border-mist-50" decoding="async">
+                <img src="https://i.pravatar.cc/150?u=seojin" alt="이서진" width="36" height="36" class="w-9 h-9 rounded-full border-2 border-mist-50" decoding="async">
               </div>
-              <p class="text-sm text-zinc-500 break-keep-all">이번 주 <span class="text-zinc-300 font-medium tabular">3,842</span>명이 전화 연결</p>
+              <p class="text-sm text-slate-500 break-keep-all">이번 주 <span class="text-ink-800 font-medium tabular">3,842</span>명이 전화 연결</p>
             </div>
           </div>
 
           <div class="lg:col-span-5 relative">
             <div class="float-el relative">
-              <div class="absolute -inset-4 bg-sage-500/10 blur-3xl rounded-full" aria-hidden="true"></div>
+              <div class="absolute -inset-4 bg-tide-500/10 blur-3xl rounded-full" aria-hidden="true"></div>
               <div class="relative bezel shadow-soft">
                 <div class="bezel-inner relative">
                   <img
@@ -249,14 +262,14 @@
                     class="w-full h-auto object-cover aspect-[4/5]"
                     decoding="async"
                   >
-                  <div class="absolute bottom-5 left-5 right-5 liquid-glass rounded-2xl p-4">
+                  <div class="absolute bottom-5 left-5 right-5 liquid-glass-dark rounded-2xl p-4">
                     <div class="flex items-start gap-3">
-                      <div class="w-10 h-10 rounded-xl bg-sage-500/20 flex items-center justify-center shrink-0">
-                        <iconify-icon icon="solar:phone-calling-bold" class="text-sage-400 text-xl"></iconify-icon>
+                      <div class="w-10 h-10 rounded-xl bg-tide-400/25 flex items-center justify-center shrink-0">
+                        <iconify-icon icon="solar:phone-calling-bold" class="text-tide-400 text-xl"></iconify-icon>
                       </div>
                       <div>
                         <p class="text-sm font-semibold text-white break-keep-all">루미너스 스파 · 일산동</p>
-                        <p class="text-xs text-zinc-400 mt-0.5 break-keep-all">영업 중 · 오늘 10:00–22:00</p>
+                        <p class="text-xs text-white/70 mt-0.5 break-keep-all">영업 중 · 오늘 10:00–22:00</p>
                       </div>
                     </div>
                   </div>
@@ -269,43 +282,43 @@
     </section>
 
     <!-- Social Proof: Logo marquee + metrics -->
-    <section class="reveal py-16 border-y border-white/5 bg-ink-900/50" id="proof-strip">
+    <section class="reveal py-16 border-y border-slate-200/80 bg-white/70" id="proof-strip">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <p class="text-center text-xs tracking-[0.18em] text-zinc-500 mb-8 font-medium break-keep-all">함께하는 동네 파트너</p>
+        <p class="text-center text-xs tracking-[0.18em] text-slate-500 mb-8 font-medium break-keep-all">함께하는 동네 파트너</p>
         <div class="overflow-hidden mb-14" style="mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);">
           <div class="marquee-track gap-12 items-center px-4">
-            <span class="text-zinc-600 hover:text-zinc-300 transition-colors font-display font-semibold text-lg whitespace-nowrap">스텔라랩스</span>
-            <span class="text-zinc-600 hover:text-zinc-300 transition-colors font-display font-semibold text-lg whitespace-nowrap">베리파이</span>
-            <span class="text-zinc-600 hover:text-zinc-300 transition-colors font-display font-semibold text-lg whitespace-nowrap">루미너스</span>
-            <span class="text-zinc-600 hover:text-zinc-300 transition-colors font-display font-semibold text-lg whitespace-nowrap">아르코힐</span>
-            <span class="text-zinc-600 hover:text-zinc-300 transition-colors font-display font-semibold text-lg whitespace-nowrap">노르딕라운지</span>
-            <span class="text-zinc-600 hover:text-zinc-300 transition-colors font-display font-semibold text-lg whitespace-nowrap">포레스트케어</span>
-            <span class="text-zinc-600 hover:text-zinc-300 transition-colors font-display font-semibold text-lg whitespace-nowrap">미라클바디</span>
-            <span class="text-zinc-600 hover:text-zinc-300 transition-colors font-display font-semibold text-lg whitespace-nowrap">스텔라랩스</span>
-            <span class="text-zinc-600 hover:text-zinc-300 transition-colors font-display font-semibold text-lg whitespace-nowrap">베리파이</span>
-            <span class="text-zinc-600 hover:text-zinc-300 transition-colors font-display font-semibold text-lg whitespace-nowrap">루미너스</span>
-            <span class="text-zinc-600 hover:text-zinc-300 transition-colors font-display font-semibold text-lg whitespace-nowrap">아르코힐</span>
-            <span class="text-zinc-600 hover:text-zinc-300 transition-colors font-display font-semibold text-lg whitespace-nowrap">노르딕라운지</span>
-            <span class="text-zinc-600 hover:text-zinc-300 transition-colors font-display font-semibold text-lg whitespace-nowrap">포레스트케어</span>
-            <span class="text-zinc-600 hover:text-zinc-300 transition-colors font-display font-semibold text-lg whitespace-nowrap">미라클바디</span>
+            <span class="text-slate-400 hover:text-ink-900 transition-colors font-display font-semibold text-lg whitespace-nowrap">스텔라랩스</span>
+            <span class="text-slate-400 hover:text-ink-900 transition-colors font-display font-semibold text-lg whitespace-nowrap">베리파이</span>
+            <span class="text-slate-400 hover:text-ink-900 transition-colors font-display font-semibold text-lg whitespace-nowrap">루미너스</span>
+            <span class="text-slate-400 hover:text-ink-900 transition-colors font-display font-semibold text-lg whitespace-nowrap">아르코힐</span>
+            <span class="text-slate-400 hover:text-ink-900 transition-colors font-display font-semibold text-lg whitespace-nowrap">노르딕라운지</span>
+            <span class="text-slate-400 hover:text-ink-900 transition-colors font-display font-semibold text-lg whitespace-nowrap">포레스트케어</span>
+            <span class="text-slate-400 hover:text-ink-900 transition-colors font-display font-semibold text-lg whitespace-nowrap">미라클바디</span>
+            <span class="text-slate-400 hover:text-ink-900 transition-colors font-display font-semibold text-lg whitespace-nowrap">스텔라랩스</span>
+            <span class="text-slate-400 hover:text-ink-900 transition-colors font-display font-semibold text-lg whitespace-nowrap">베리파이</span>
+            <span class="text-slate-400 hover:text-ink-900 transition-colors font-display font-semibold text-lg whitespace-nowrap">루미너스</span>
+            <span class="text-slate-400 hover:text-ink-900 transition-colors font-display font-semibold text-lg whitespace-nowrap">아르코힐</span>
+            <span class="text-slate-400 hover:text-ink-900 transition-colors font-display font-semibold text-lg whitespace-nowrap">노르딕라운지</span>
+            <span class="text-slate-400 hover:text-ink-900 transition-colors font-display font-semibold text-lg whitespace-nowrap">포레스트케어</span>
+            <span class="text-slate-400 hover:text-ink-900 transition-colors font-display font-semibold text-lg whitespace-nowrap">미라클바디</span>
           </div>
         </div>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
           <div class="text-center md:text-left">
-            <p class="text-3xl md:text-4xl font-bold text-white tracking-tight font-display tabular" data-count="84">0</p>
-            <p class="text-sm text-zinc-500 mt-1 break-keep-all">등록 샵</p>
+            <p class="text-3xl md:text-4xl font-bold text-ink-950 tracking-tight font-display tabular" data-count="84">0</p>
+            <p class="text-sm text-slate-500 mt-1 break-keep-all">등록 샵</p>
           </div>
           <div class="text-center md:text-left">
-            <p class="text-3xl md:text-4xl font-bold text-white tracking-tight font-display tabular" data-count="47200">0</p>
-            <p class="text-sm text-zinc-500 mt-1 break-keep-all">월간 지도 조회</p>
+            <p class="text-3xl md:text-4xl font-bold text-ink-950 tracking-tight font-display tabular" data-count="47200">0</p>
+            <p class="text-sm text-slate-500 mt-1 break-keep-all">월간 지도 조회</p>
           </div>
           <div class="text-center md:text-left">
-            <p class="text-3xl md:text-4xl font-bold text-white tracking-tight font-display tabular"><span data-count="487">0</span><span class="text-2xl text-zinc-500">/5</span></p>
-            <p class="text-sm text-zinc-500 mt-1 break-keep-all">이용 만족도</p>
+            <p class="text-3xl md:text-4xl font-bold text-ink-950 tracking-tight font-display tabular"><span data-count="487">0</span><span class="text-2xl text-slate-500">/5</span></p>
+            <p class="text-sm text-slate-500 mt-1 break-keep-all">이용 만족도</p>
           </div>
           <div class="text-center md:text-left">
-            <p class="text-3xl md:text-4xl font-bold text-white tracking-tight font-display tabular" data-count="12">0</p>
-            <p class="text-sm text-zinc-500 mt-1 break-keep-all">초 평균 탐색 시간</p>
+            <p class="text-3xl md:text-4xl font-bold text-ink-950 tracking-tight font-display tabular" data-count="12">0</p>
+            <p class="text-sm text-slate-500 mt-1 break-keep-all">초 평균 탐색 시간</p>
           </div>
         </div>
       </div>
@@ -315,11 +328,11 @@
     <section id="features" class="reveal py-24 md:py-32 lg:py-40">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="max-w-2xl mb-14">
-          <p class="inline-flex items-center rounded-full px-3 py-1 text-[11px] tracking-[0.15em] font-medium bg-sage-500/10 text-sage-400 mb-4 break-keep-all">기능</p>
-          <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-tight text-white break-keep-all text-balance">
+          <p class="inline-flex items-center rounded-full px-3 py-1 text-[11px] tracking-[0.15em] font-medium bg-tide-500/10 text-tide-600 mb-4 break-keep-all">기능</p>
+          <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-tight text-ink-950 break-keep-all text-balance">
             찾는 시간을 줄이고,<br>쉬는 시간을 늘리세요
           </h2>
-          <p class="mt-4 text-base md:text-lg text-zinc-400 leading-relaxed max-w-[65ch] break-keep-all">
+          <p class="mt-4 text-base md:text-lg text-slate-500 leading-relaxed max-w-[65ch] break-keep-all">
             로그인 없이 바로 쓰고, 동 필터만으로 주변 샵을 좁힙니다.
             지도·목록·전화가 한 흐름으로 이어집니다.
           </p>
@@ -329,14 +342,14 @@
           <article class="reveal-child md:col-span-4 md:row-span-2 liquid-glass rounded-3xl p-6 md:p-8 flex flex-col justify-between min-h-[320px] overflow-hidden relative group" style="--i:0">
             <div class="absolute inset-0 opacity-40 group-hover:opacity-55 transition-opacity duration-500">
               <img src="https://picsum.photos/seed/healing-map-view/960/640" alt="지도와 목록이 함께 보이는 힐링맵 화면" class="w-full h-full object-cover" loading="lazy" decoding="async">
-              <div class="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/70 to-ink-950/20"></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-ink-950/90 via-ink-950/55 to-ink-950/10"></div>
             </div>
             <div class="relative z-10">
-              <div class="w-11 h-11 rounded-xl bg-sage-500/20 border border-sage-400/20 flex items-center justify-center mb-4">
-                <iconify-icon icon="solar:map-bold" class="text-sage-400 text-2xl"></iconify-icon>
+              <div class="w-11 h-11 rounded-xl bg-tide-500/20 border border-tide-400/20 flex items-center justify-center mb-4">
+                <iconify-icon icon="solar:map-bold" class="text-tide-600 text-2xl"></iconify-icon>
               </div>
               <h3 class="text-xl md:text-2xl font-bold text-white break-keep-all">지도와 목록, 한 화면</h3>
-              <p class="mt-2 text-zinc-400 text-sm md:text-base leading-relaxed max-w-md break-keep-all">
+              <p class="mt-2 text-white/75 text-sm md:text-base leading-relaxed max-w-md break-keep-all">
                 마커를 누르면 목록이, 목록을 누르면 마커가 같이 움직입니다.
                 결과 수도 실시간으로 따라옵니다.
               </p>
@@ -344,48 +357,48 @@
           </article>
 
           <article class="reveal-child md:col-span-2 liquid-glass rounded-3xl p-6 flex flex-col gap-4" style="--i:1">
-            <div class="w-11 h-11 rounded-xl bg-sage-500/20 border border-sage-400/20 flex items-center justify-center">
-              <iconify-icon icon="solar:map-point-wave-bold" class="text-sage-400 text-2xl"></iconify-icon>
+            <div class="w-11 h-11 rounded-xl bg-tide-500/20 border border-tide-400/20 flex items-center justify-center">
+              <iconify-icon icon="solar:map-point-wave-bold" class="text-tide-600 text-2xl"></iconify-icon>
             </div>
             <div>
-              <h3 class="text-lg font-bold text-white break-keep-all">동 단위 필터</h3>
-              <p class="mt-2 text-sm text-zinc-400 leading-relaxed break-keep-all">
+              <h3 class="text-lg font-bold text-ink-950 break-keep-all">동 단위 필터</h3>
+              <p class="mt-2 text-sm text-slate-500 leading-relaxed break-keep-all">
                 GPS 권한 없어도 됩니다. 시·구·동만 고르면 주변 샵이 바로 뜹니다.
               </p>
             </div>
           </article>
 
           <article class="reveal-child md:col-span-2 liquid-glass rounded-3xl p-6 flex flex-col gap-4" style="--i:2">
-            <div class="w-11 h-11 rounded-xl bg-sage-500/20 border border-sage-400/20 flex items-center justify-center">
-              <iconify-icon icon="solar:phone-bold" class="text-sage-400 text-2xl"></iconify-icon>
+            <div class="w-11 h-11 rounded-xl bg-tide-500/20 border border-tide-400/20 flex items-center justify-center">
+              <iconify-icon icon="solar:phone-bold" class="text-tide-600 text-2xl"></iconify-icon>
             </div>
             <div>
-              <h3 class="text-lg font-bold text-white break-keep-all">전화 바로 연결</h3>
-              <p class="mt-2 text-sm text-zinc-400 leading-relaxed break-keep-all">
+              <h3 class="text-lg font-bold text-ink-950 break-keep-all">전화 바로 연결</h3>
+              <p class="mt-2 text-sm text-slate-500 leading-relaxed break-keep-all">
                 상세·목록에서 한 번 탭하면 전화 앱으로 바로 넘어갑니다.
               </p>
             </div>
           </article>
 
           <article class="reveal-child md:col-span-3 liquid-glass rounded-3xl p-6 md:p-7 flex gap-5 items-start" style="--i:3">
-            <div class="w-11 h-11 rounded-xl bg-sage-500/20 border border-sage-400/20 flex items-center justify-center shrink-0">
-              <iconify-icon icon="solar:user-speak-bold" class="text-sage-400 text-2xl"></iconify-icon>
+            <div class="w-11 h-11 rounded-xl bg-tide-500/20 border border-tide-400/20 flex items-center justify-center shrink-0">
+              <iconify-icon icon="solar:user-speak-bold" class="text-tide-600 text-2xl"></iconify-icon>
             </div>
             <div>
-              <h3 class="text-lg font-bold text-white break-keep-all">비회원 전체 열람</h3>
-              <p class="mt-2 text-sm text-zinc-400 leading-relaxed break-keep-all">
+              <h3 class="text-lg font-bold text-ink-950 break-keep-all">비회원 전체 열람</h3>
+              <p class="mt-2 text-sm text-slate-500 leading-relaxed break-keep-all">
                 가입·로그인 없이 전체 기능을 씁니다. 홈 화면에 추가하면 앱처럼 실행됩니다.
               </p>
             </div>
           </article>
 
           <article class="reveal-child md:col-span-3 liquid-glass rounded-3xl p-6 md:p-7 flex gap-5 items-start" style="--i:4">
-            <div class="w-11 h-11 rounded-xl bg-sage-500/20 border border-sage-400/20 flex items-center justify-center shrink-0">
-              <iconify-icon icon="solar:shield-check-bold" class="text-sage-400 text-2xl"></iconify-icon>
+            <div class="w-11 h-11 rounded-xl bg-tide-500/20 border border-tide-400/20 flex items-center justify-center shrink-0">
+              <iconify-icon icon="solar:shield-check-bold" class="text-tide-600 text-2xl"></iconify-icon>
             </div>
             <div>
-              <h3 class="text-lg font-bold text-white break-keep-all">검수된 샵만 공개</h3>
-              <p class="mt-2 text-sm text-zinc-400 leading-relaxed break-keep-all">
+              <h3 class="text-lg font-bold text-ink-950 break-keep-all">검수된 샵만 공개</h3>
+              <p class="mt-2 text-sm text-slate-500 leading-relaxed break-keep-all">
                 승인·공개된 샵만 지도에 올라갑니다. 숨김·미승인 정보는 노출되지 않습니다.
               </p>
             </div>
@@ -395,7 +408,7 @@
     </section>
 
     <!-- Zig-zag: How it works -->
-    <section class="reveal py-24 md:py-28 lg:py-36 bg-ink-900/40 border-y border-white/5">
+    <section class="reveal py-24 md:py-28 lg:py-36 bg-mist-100 border-y border-slate-200/80">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20 md:space-y-28">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-center">
           <div class="order-2 md:order-1 md:-ml-2 lg:-ml-4">
@@ -412,11 +425,11 @@
             </div>
           </div>
           <div class="order-1 md:order-2 space-y-4 md:pl-4">
-            <p class="inline-flex items-center rounded-full px-3 py-1 text-[11px] tracking-[0.15em] font-medium bg-sage-500/10 text-sage-400 break-keep-all">01 · 탐색</p>
-            <h2 class="text-3xl md:text-4xl font-bold tracking-tight leading-tight text-white break-keep-all text-balance">
+            <p class="inline-flex items-center rounded-full px-3 py-1 text-[11px] tracking-[0.15em] font-medium bg-tide-500/10 text-tide-600 break-keep-all">01 · 탐색</p>
+            <h2 class="text-3xl md:text-4xl font-bold tracking-tight leading-tight text-ink-950 break-keep-all text-balance">
               동만 고르면<br>주변이 정리됩니다
             </h2>
-            <p class="text-base md:text-lg text-zinc-400 leading-relaxed max-w-[65ch] break-keep-all">
+            <p class="text-base md:text-lg text-slate-500 leading-relaxed max-w-[65ch] break-keep-all">
               위치 권한을 거부해도 괜찮습니다. 원하는 동을 칩으로 고르면
               마커·목록·결과 수가 같이 갱신됩니다.
             </p>
@@ -425,11 +438,11 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-center">
           <div class="space-y-4 md:pr-4">
-            <p class="inline-flex items-center rounded-full px-3 py-1 text-[11px] tracking-[0.15em] font-medium bg-sage-500/10 text-sage-400 break-keep-all">02 · 연결</p>
-            <h2 class="text-3xl md:text-4xl font-bold tracking-tight leading-tight text-white break-keep-all text-balance">
+            <p class="inline-flex items-center rounded-full px-3 py-1 text-[11px] tracking-[0.15em] font-medium bg-tide-500/10 text-tide-600 break-keep-all">02 · 연결</p>
+            <h2 class="text-3xl md:text-4xl font-bold tracking-tight leading-tight text-ink-950 break-keep-all text-balance">
               상호·사진·영업시간,<br>그리고 전화 한 번
             </h2>
-            <p class="text-base md:text-lg text-zinc-400 leading-relaxed max-w-[65ch] break-keep-all">
+            <p class="text-base md:text-lg text-slate-500 leading-relaxed max-w-[65ch] break-keep-all">
               상세에서 소개와 요일별 영업시간을 확인하고,
               고정된 전화하기 버튼으로 바로 문의하세요.
             </p>
@@ -456,12 +469,12 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-14">
           <div>
-            <p class="inline-flex items-center rounded-full px-3 py-1 text-[11px] tracking-[0.15em] font-medium bg-sage-500/10 text-sage-400 mb-4 break-keep-all">이용 후기</p>
-            <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-tight text-white break-keep-all text-balance">
+            <p class="inline-flex items-center rounded-full px-3 py-1 text-[11px] tracking-[0.15em] font-medium bg-tide-500/10 text-tide-600 mb-4 break-keep-all">이용 후기</p>
+            <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-tight text-ink-950 break-keep-all text-balance">
               실제로 쓰는 사람들의 말
             </h2>
           </div>
-          <p class="text-zinc-500 text-sm md:text-base max-w-sm break-keep-all">
+          <p class="text-slate-500 text-sm md:text-base max-w-sm break-keep-all">
             검색·전화 연결이 짧아졌다는 피드백이 가장 많습니다.
           </p>
         </div>
@@ -471,11 +484,11 @@
             <div class="flex items-center gap-3 mb-5">
               <img src="https://i.pravatar.cc/150?u=hayoonseo" alt="하윤서" width="44" height="44" class="w-11 h-11 rounded-full" loading="lazy" decoding="async">
               <figcaption>
-                <p class="text-sm font-semibold text-white">하윤서</p>
-                <p class="text-xs text-zinc-500">주말마다 스파 찾는 직장인</p>
+                <p class="text-sm font-semibold text-ink-950">하윤서</p>
+                <p class="text-xs text-slate-500">주말마다 스파 찾는 직장인</p>
               </figcaption>
             </div>
-            <blockquote class="text-zinc-300 text-sm md:text-base leading-relaxed break-keep-all">
+            <blockquote class="text-ink-800 text-sm md:text-base leading-relaxed break-keep-all">
               “블로그 후기 헤매던 시간이 줄었어요. 동만 고르고 영업 중인 곳 전화하면 끝이에요.”
             </blockquote>
           </figure>
@@ -484,14 +497,14 @@
             <div class="flex items-center gap-3 mb-5">
               <img src="https://i.pravatar.cc/150?u=parkdohyun" alt="박도현" width="44" height="44" class="w-11 h-11 rounded-full" loading="lazy" decoding="async">
               <figcaption>
-                <p class="text-sm font-semibold text-white">박도현</p>
-                <p class="text-xs text-zinc-500">포레스트케어 원장</p>
+                <p class="text-sm font-semibold text-ink-950">박도현</p>
+                <p class="text-xs text-slate-500">포레스트케어 원장</p>
               </figcaption>
             </div>
-            <blockquote class="text-zinc-300 text-sm md:text-base leading-relaxed break-keep-all">
+            <blockquote class="text-ink-800 text-sm md:text-base leading-relaxed break-keep-all">
               “손님들이 지도에서 바로 찾아오세요. 사진이랑 영업시간이 맞게 보이니까 문의 품질도 좋아졌습니다.”
             </blockquote>
-            <div class="mt-5 rounded-2xl overflow-hidden border border-white/10">
+            <div class="mt-5 rounded-2xl overflow-hidden border border-slate-200">
               <img src="https://picsum.photos/seed/healing-testimonial-shop/480/280" alt="포레스트케어 매장 분위기" class="w-full h-36 object-cover" loading="lazy" decoding="async">
             </div>
           </figure>
@@ -500,11 +513,11 @@
             <div class="flex items-center gap-3 mb-5">
               <img src="https://i.pravatar.cc/150?u=leeseojin" alt="이서진" width="44" height="44" class="w-11 h-11 rounded-full" loading="lazy" decoding="async">
               <figcaption>
-                <p class="text-sm font-semibold text-white">이서진</p>
-                <p class="text-xs text-zinc-500">야근 후 마사지 찾는 프리랜서</p>
+                <p class="text-sm font-semibold text-ink-950">이서진</p>
+                <p class="text-xs text-slate-500">야근 후 마사지 찾는 프리랜서</p>
               </figcaption>
             </div>
-            <blockquote class="text-zinc-300 text-sm md:text-base leading-relaxed break-keep-all">
+            <blockquote class="text-ink-800 text-sm md:text-base leading-relaxed break-keep-all">
               “앱 설치 강요 없어서 좋아요. 홈 화면에만 올려두고 필요할 때 바로 씁니다.”
             </blockquote>
           </figure>
@@ -523,24 +536,24 @@
           decoding="async"
           aria-hidden="true"
         >
-        <div class="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/85 to-ink-950/60"></div>
-        <div class="absolute inset-0 bg-sage-500/10"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-ink-950/90 via-ink-950/75 to-ink-950/50"></div>
+        <div class="absolute inset-0 bg-tide-500/20"></div>
       </div>
       <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <h2 class="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-tight text-white break-keep-all text-balance max-w-3xl mx-auto">
           오늘 밤, 가까운 힐링샵을<br>지도에서 고르세요
         </h2>
-        <p class="mt-5 text-base md:text-lg text-zinc-300 leading-relaxed max-w-[65ch] mx-auto break-keep-all">
+        <p class="mt-5 text-base md:text-lg text-white/80 leading-relaxed max-w-[65ch] mx-auto break-keep-all">
           가입 없이 바로 탐색. 동 선택 → 샵 확인 → 전화 연결까지 한 흐름입니다.
         </p>
         <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-          <a href="/map" class="cta-magnetic inline-flex items-center justify-center gap-2 bg-sage-500 hover:bg-sage-600 text-white font-semibold px-8 py-4 text-lg rounded-full min-h-[56px] shadow-soft shadow-glow w-full sm:w-auto">
+          <a href="/map" class="cta-magnetic inline-flex items-center justify-center gap-2 bg-tide-500 hover:bg-tide-600 text-white font-semibold px-8 py-4 text-lg rounded-full min-h-[56px] shadow-soft shadow-glow w-full sm:w-auto">
             지금 바로 체험하기
             <span class="cta-arrow-wrap">
               <iconify-icon icon="solar:arrow-right-linear" class="cta-arrow text-xl"></iconify-icon>
             </span>
           </a>
-          <p class="text-xs text-zinc-500 break-keep-all flex items-center gap-2">
+          <p class="text-xs text-white/60 break-keep-all flex items-center gap-2">
             <iconify-icon icon="solar:lock-keyhole-linear" class="text-sm"></iconify-icon>
             위치 정보는 기기에만 쓰이며 서버에 저장하지 않습니다
           </p>
@@ -550,21 +563,21 @@
   </main>
 
   <!-- Footer -->
-  <footer class="border-t border-white/5 py-12">
+  <footer class="border-t border-slate-200 py-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
       <div class="flex items-center gap-2">
-        <span class="w-7 h-7 rounded-full bg-sage-500/20 border border-sage-400/30 flex items-center justify-center">
-          <iconify-icon icon="solar:map-point-bold" class="text-sage-400 text-sm"></iconify-icon>
+        <span class="w-7 h-7 rounded-full bg-tide-500/20 border border-tide-400/30 flex items-center justify-center">
+          <iconify-icon icon="solar:map-point-bold" class="text-tide-600 text-sm"></iconify-icon>
         </span>
-        <span class="font-display font-semibold text-white">힐링맵</span>
+        <span class="font-display font-semibold text-ink-950">힐링맵</span>
       </div>
-      <nav class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-zinc-500" aria-label="푸터">
-        <a href="#features" class="link-quiet hover:text-zinc-300 break-keep-all">기능</a>
-        <a href="#proof" class="link-quiet hover:text-zinc-300 break-keep-all">이용 후기</a>
-        <a href="mailto:hello@healingmap.kr" class="link-quiet hover:text-zinc-300 break-keep-all">문의</a>
-        <span class="text-zinc-600 break-keep-all" title="준비 중">개인정보 처리방침</span>
+      <nav class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-500" aria-label="푸터">
+        <a href="#features" class="link-quiet hover:text-ink-900 break-keep-all">기능</a>
+        <a href="#proof" class="link-quiet hover:text-ink-900 break-keep-all">이용 후기</a>
+        <a href="mailto:hello@healingmap.kr" class="link-quiet hover:text-ink-900 break-keep-all">문의</a>
+        <span class="text-slate-400 break-keep-all" title="준비 중">개인정보 처리방침</span>
       </nav>
-      <p class="text-xs text-zinc-600 break-keep-all">© 2026 힐링맵</p>
+      <p class="text-xs text-slate-400 break-keep-all">© 2026 힐링맵</p>
     </div>
   </footer>
 
